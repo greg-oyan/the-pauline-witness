@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { sourcesById } from '../data/sources'
 import ConfidenceBadge from './ConfidenceBadge'
 import PassageList from './PassageList'
@@ -11,47 +11,41 @@ interface Props {
 }
 
 export default function SourceDrawer({ open, onClose, sourceIds, title = 'Sources & notes' }: Props) {
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open, onClose])
+  const drawer = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
-    if (!open) return
+    const dialog = drawer.current
+    if (!open || !dialog) return
+    dialog.showModal()
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
+      dialog.close()
       document.body.style.overflow = prev
     }
   }, [open])
 
   return (
-    <>
-      <div
-        className={`fixed inset-0 bg-ink/30 z-40 transition-opacity duration-320 ${
-          open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-        }`}
-        onClick={onClose}
-        aria-hidden={!open}
-      />
-      <aside
-        className={`fixed top-0 right-0 h-full w-full sm:max-w-md bg-paper border-l border-rule z-50 shadow-2xl transition-transform duration-320 drawer-scroll overflow-y-auto ${
-          open ? 'translate-x-0' : 'translate-x-full'
-        }`}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-      >
+    <dialog
+      ref={drawer}
+      className="fixed inset-y-0 left-auto right-0 m-0 h-full max-h-none w-full max-w-none sm:max-w-md bg-paper border-l border-rule shadow-2xl drawer-scroll overflow-y-auto"
+      aria-label={title}
+      onCancel={(event) => {
+        event.preventDefault()
+        onClose()
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+    >
+      <div className="min-h-full">
         <div className="sticky top-0 bg-paper border-b border-rule px-6 py-4 flex items-center justify-between">
           <div>
             <div className="tag text-ink-3">Depth on demand</div>
             <h2 className="font-display text-xl text-ink leading-tight mt-1">{title}</h2>
           </div>
           <button
+            type="button"
             onClick={onClose}
             className="text-ink-3 hover:text-oxblood p-1 transition duration-150"
             aria-label="Close drawer"
@@ -89,7 +83,7 @@ export default function SourceDrawer({ open, onClose, sourceIds, title = 'Source
             })
           )}
         </div>
-      </aside>
-    </>
+      </div>
+    </dialog>
   )
 }

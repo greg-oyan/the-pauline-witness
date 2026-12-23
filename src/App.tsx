@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
+import ErrorBoundary from './components/ErrorBoundary'
 import Layout from './components/Layout'
 import Home from './pages/Home'
 import Letters from './pages/Letters'
@@ -11,6 +12,14 @@ import Search from './pages/Search'
 import NotFound from './pages/NotFound'
 
 export default function App() {
+  return (
+    <ErrorBoundary>
+      <AppRoutes />
+    </ErrorBoundary>
+  )
+}
+
+function AppRoutes() {
   return (
     <Routes>
       <Route element={<Layout />}>

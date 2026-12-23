@@ -111,8 +111,9 @@ export default function Search() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
           <aside className="lg:col-span-3 space-y-9">
             <div>
-              <Tag className="mb-3 block">Search</Tag>
+              <label htmlFor="search-query" className="tag mb-3 block">Search</label>
               <input
+                id="search-query"
                 type="text"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
@@ -160,7 +161,7 @@ export default function Search() {
               </div>
             </fieldset>
 
-            <div className="tag text-ink-4">
+            <div className="tag text-ink-4" role="status">
               {filtered.length} result{filtered.length === 1 ? '' : 's'}
             </div>
           </aside>
