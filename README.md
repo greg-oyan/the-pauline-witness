@@ -1,5 +1,7 @@
 # The Pauline Witness
 
+Created by [Greg Oyan](https://greg-oyan.github.io/) · [Citation](CITATION.cff)
+
 An editorial reconstruction of Paul's authentic teaching from the strongest textual evidence.
 
 This is a static React + Vite + TypeScript site, GitHub Pages compatible. No backend, no
