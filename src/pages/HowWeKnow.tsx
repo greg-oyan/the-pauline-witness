@@ -10,6 +10,7 @@ import VerdictStrip from '../components/VerdictStrip'
 import SourceDrawer from '../components/SourceDrawer'
 import Disclosure from '../components/Disclosure'
 import ReadingPathFooter from '../components/ReadingPathFooter'
+import WeighAuthorship from '../components/WeighAuthorship'
 import { pathByNum, nextOf, prevOf } from '../readingPath'
 import { confidenceLevel, confidenceLabel, confidenceShort } from '../lib/confidence'
 
@@ -175,6 +176,8 @@ export default function HowWeKnow() {
           </div>
         </div>
       </section>
+
+      <WeighAuthorship />
 
       <SourceDrawer
         open={drawerOpen}
