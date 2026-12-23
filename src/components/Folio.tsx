@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom'
 import type { CorpusEntry } from '../data/types'
 import { confidenceLevel, confidenceShort } from '../lib/confidence'
-import { lettersById } from '../data/letters'
+import { getLetterPage } from '../data/letterScaffolds'
 import Pips from './Pips'
 import ConfidenceCitations from './ConfidenceCitations'
 
 interface Props {
   entry: CorpusEntry
+  previewDrafts: boolean
 }
 
 const tierLabel: Record<CorpusEntry['status'], string> = {
@@ -16,9 +17,10 @@ const tierLabel: Record<CorpusEntry['status'], string> = {
   adjacent: 'Adjacent',
 }
 
-export default function Folio({ entry }: Props) {
+export default function Folio({ entry, previewDrafts }: Props) {
   const level = confidenceLevel[entry.confidence]
-  const hasPage = !!lettersById[entry.id]
+  const page = getLetterPage(entry.id, previewDrafts)
+  const isDraft = page && 'status' in page
 
   const inner = (
     <>
@@ -30,6 +32,7 @@ export default function Folio({ entry }: Props) {
           {entry.approxDate.replace(/^c\.\s*/, '')}
         </span>
       </div>
+      {isDraft && <span className="tag tag-accent mt-2 inline-block">Draft</span>}
       <p className="mt-3 font-text text-[13.5px] leading-relaxed text-ink-3 line-clamp-2">
         {entry.audience}
       </p>
@@ -51,9 +54,9 @@ export default function Folio({ entry }: Props) {
 
   return (
     <div>
-      {hasPage ? (
+      {page ? (
         <Link
-          to={`/letters/${entry.id}`}
+          to={`/letters/${entry.id}${isDraft ? '?preview=drafts' : ''}`}
           className="group block bg-vellum border border-rule p-6 sm:p-7 transition duration-150 hover:border-ink hover:shadow-[0_2px_0_0_var(--ink)]"
         >
           {inner}

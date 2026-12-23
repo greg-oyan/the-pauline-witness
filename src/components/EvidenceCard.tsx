@@ -5,6 +5,7 @@ import ConfidenceBadge from './ConfidenceBadge'
 import ConfidenceCitations from './ConfidenceCitations'
 import Disclosure from './Disclosure'
 import PassageList from './PassageList'
+import PassageReader from './PassageReader'
 
 interface Props {
   card: EvidenceCardData
@@ -41,7 +42,11 @@ export default function EvidenceCard({ card }: Props) {
         </div>
       </div>
 
-      <div className="mt-8 md:ml-[25%] max-w-measure">
+      <div className="mt-6">
+        <PassageReader passages={[...card.primaryEvidence, ...card.supportingEvidence]} />
+      </div>
+
+      <div className="mt-2 md:ml-[25%] max-w-measure">
         {card.supportingEvidence.length > 0 && (
           <Disclosure summary="Supporting evidence">
             <PassageList passages={card.supportingEvidence} />

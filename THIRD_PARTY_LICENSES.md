@@ -1,5 +1,12 @@
 # Third-party licenses
 
+## World English Bible Classic (WEB)
+
+The [World English Bible Classic](https://ebible.org/eng-web/) is in the [public domain](https://ebible.org/eng-web/copyright.htm). “World English Bible” is an eBible.org trademark; this project does not edit the translation's words.
+
+Source: eBible.org [verse-per-line archive](https://ebible.org/Scriptures/eng-web_vpl.zip), `eng-web_vpl.txt`, 2020 stable text edition, archive dated 2026-12-21. Archive SHA-256: `e6566e52e81e0ac6737a6a0252d4fd15bafdf042116515d335b41d699e36a6ab`.
+Regenerate `public/data/web-paul.json` with `node scripts/build-pd-english.mjs` (Node 20+ and `unzip`); pass the matching ZIP as the first argument to regenerate offline. The checksum check rejects a later export rather than silently replacing the verse text.
+
 ## SBL Greek New Testament (SBLGNT)
 
 Michael W. Holmes, editor, *The Greek New Testament: SBL Edition*.

@@ -6,6 +6,7 @@ import Tag from '../components/Tag'
 import ReadingPathFooter from '../components/ReadingPathFooter'
 import { pathByNum, nextOf, prevOf } from '../readingPath'
 import { midYearOf } from '../lib/confidence'
+import useDraftPreview from '../lib/useDraftPreview'
 
 const tierMeta: Record<
   AuthenticityStatus,
@@ -37,6 +38,7 @@ const tierOrder: AuthenticityStatus[] = ['undisputed', 'disputed', 'pseudonymous
 
 export default function Letters() {
   const node = pathByNum[2]
+  const previewDrafts = useDraftPreview()
 
   return (
     <article>
@@ -83,7 +85,7 @@ export default function Letters() {
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
                 {items.map((c) => (
-                  <Folio key={c.id} entry={c} />
+                  <Folio key={c.id} entry={c} previewDrafts={previewDrafts} />
                 ))}
                 {items.length === 0 && (
                   <div className="p-7 bg-vellum border border-rule text-ink-3 italic">
