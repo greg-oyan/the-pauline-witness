@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import ErrorBoundary from './components/ErrorBoundary'
 import Layout from './components/Layout'
@@ -11,6 +12,8 @@ import Distortions from './pages/Distortions'
 import Search from './pages/Search'
 import DataPage from './pages/Data'
 import NotFound from './pages/NotFound'
+
+const StyleLab = lazy(() => import('./pages/StyleLab'))
 
 export default function App() {
   return (
@@ -33,6 +36,11 @@ function AppRoutes() {
         <Route path="teaching/:id" element={<ThemeDetail />} />
 
         <Route path="how-we-know" element={<HowWeKnow />} />
+        <Route path="style-lab" element={
+          <Suspense fallback={<p role="status" className="p-5">Loading the Style Lab…</p>}>
+            <StyleLab />
+          </Suspense>
+        } />
         <Route path="distortions" element={<Distortions />} />
 
         <Route path="search" element={<Search />} />

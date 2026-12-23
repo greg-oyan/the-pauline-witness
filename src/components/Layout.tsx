@@ -208,6 +208,11 @@ export default function Layout() {
                   Data &amp; Citation
                 </Link>
               </li>
+              <li>
+                <Link to="/style-lab" className="font-display text-base text-ink-2 hover:text-oxblood transition duration-150">
+                  SBLGNT Style Lab
+                </Link>
+              </li>
             </ul>
           </section>
         </div>
