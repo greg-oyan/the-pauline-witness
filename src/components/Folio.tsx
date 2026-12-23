@@ -3,6 +3,7 @@ import type { CorpusEntry } from '../data/types'
 import { confidenceLevel, confidenceShort } from '../lib/confidence'
 import { lettersById } from '../data/letters'
 import Pips from './Pips'
+import ConfidenceCitations from './ConfidenceCitations'
 
 interface Props {
   entry: CorpusEntry
@@ -48,17 +49,19 @@ export default function Folio({ entry }: Props) {
     </>
   )
 
-  if (hasPage) {
-    return (
-      <Link
-        to={`/letters/${entry.id}`}
-        className="group block bg-vellum border border-rule p-6 sm:p-7 transition duration-150 hover:border-ink hover:shadow-[0_2px_0_0_var(--ink)]"
-      >
-        {inner}
-      </Link>
-    )
-  }
   return (
-    <div className="bg-vellum border border-rule p-6 sm:p-7 opacity-95">{inner}</div>
+    <div>
+      {hasPage ? (
+        <Link
+          to={`/letters/${entry.id}`}
+          className="group block bg-vellum border border-rule p-6 sm:p-7 transition duration-150 hover:border-ink hover:shadow-[0_2px_0_0_var(--ink)]"
+        >
+          {inner}
+        </Link>
+      ) : (
+        <div className="bg-vellum border border-rule p-6 sm:p-7 opacity-95">{inner}</div>
+      )}
+      <ConfidenceCitations targetType="corpus-entry" targetId={entry.id} />
+    </div>
   )
 }

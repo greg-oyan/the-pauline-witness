@@ -1,5 +1,8 @@
 import type { EvidenceCard as EvidenceCardData } from '../data/types'
+import { changeViews } from '../data/changeViews'
+import useDraftPreview from '../lib/useDraftPreview'
 import ConfidenceBadge from './ConfidenceBadge'
+import ConfidenceCitations from './ConfidenceCitations'
 import Disclosure from './Disclosure'
 import PassageList from './PassageList'
 
@@ -8,6 +11,9 @@ interface Props {
 }
 
 export default function EvidenceCard({ card }: Props) {
+  const previewDrafts = useDraftPreview()
+  const changeView = changeViews[card.id]
+
   return (
     <article className="bg-vellum border border-rule p-7 sm:p-8">
       <header className="grid grid-cols-1 md:grid-cols-12 gap-6 mb-6">
@@ -23,6 +29,7 @@ export default function EvidenceCard({ card }: Props) {
             {card.claim}
           </p>
         </div>
+        <ConfidenceCitations targetType="evidence-card" targetId={card.id} className="md:col-start-4 md:col-span-9" />
       </header>
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
@@ -49,6 +56,12 @@ export default function EvidenceCard({ card }: Props) {
         <Disclosure summary="Responsible frame">
           <p className="font-text text-[15px] text-ink-2 leading-relaxed">{card.responsibleFrame}</p>
         </Disclosure>
+        {changeView && (changeView.status === 'approved' || previewDrafts) && (
+          <Disclosure summary="What would change this view?">
+            {changeView.status === 'proposed' && <p className="tag mb-2">Draft — pending Greg's approval</p>}
+            <p className="font-text text-[15px] text-ink-2 leading-relaxed">{changeView.text}</p>
+          </Disclosure>
+        )}
       </div>
     </article>
   )

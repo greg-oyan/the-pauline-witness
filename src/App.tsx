@@ -9,6 +9,7 @@ import ThemeDetail from './pages/ThemeDetail'
 import HowWeKnow from './pages/HowWeKnow'
 import Distortions from './pages/Distortions'
 import Search from './pages/Search'
+import DataPage from './pages/Data'
 import NotFound from './pages/NotFound'
 
 export default function App() {
@@ -35,6 +36,7 @@ function AppRoutes() {
         <Route path="distortions" element={<Distortions />} />
 
         <Route path="search" element={<Search />} />
+        <Route path="data" element={<DataPage />} />
 
         {/* Legacy redirects from the original reference structure */}
         <Route path="corpus" element={<Navigate to="/letters" replace />} />

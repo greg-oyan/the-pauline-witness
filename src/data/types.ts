@@ -1,5 +1,29 @@
 export type Confidence = 'broad-consensus' | 'majority-view' | 'contested' | 'minority-view'
 
+export interface BibliographyWork {
+  id: string
+  authors: string[]
+  year: number
+  title: string
+  publisher: string
+  isbnOrDoi?: string
+  url?: string
+  openAccess?: boolean
+  status: 'verified' | 'pending-verification'
+  verificationNote?: string
+}
+
+export interface ConfidenceCitation {
+  id: string
+  targetType: 'evidence-card' | 'source-note' | 'authenticity-case' | 'corpus-entry'
+  targetId: string
+  workId: string
+  pages: string
+  stance: 'supporting' | 'dissenting' | 'nuancing'
+  summary: string
+  status: 'verified' | 'pending-verification'
+}
+
 export interface PassageRef {
   ref: string
   note?: string
