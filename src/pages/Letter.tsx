@@ -7,6 +7,7 @@ import { evidence } from '../data/evidence'
 import EvidenceCard from '../components/EvidenceCard'
 import SourceDrawer from '../components/SourceDrawer'
 import ConfidenceBadge from '../components/ConfidenceBadge'
+import ConfidenceCitations from '../components/ConfidenceCitations'
 import Disclosure from '../components/Disclosure'
 import PassageList from '../components/PassageList'
 import Tag from '../components/Tag'
@@ -55,6 +56,7 @@ export default function LetterPage() {
             <ConfidenceBadge level={corpusEntry.confidence} size="lg" />
             <span className="tag text-ink-3">{corpusEntry.audience}</span>
           </div>
+          <ConfidenceCitations targetType="corpus-entry" targetId={corpusEntry.id} />
         </div>
       </section>
 

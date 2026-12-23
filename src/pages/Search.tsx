@@ -5,6 +5,7 @@ import { themes } from '../data/themes'
 import { evidence } from '../data/evidence'
 import { lettersById } from '../data/letters'
 import ConfidenceBadge from '../components/ConfidenceBadge'
+import ConfidenceCitations from '../components/ConfidenceCitations'
 import Tag from '../components/Tag'
 import type { Confidence } from '../data/types'
 
@@ -189,6 +190,9 @@ export default function Search() {
                         {h.snippet}
                       </p>
                     </Link>
+                    {h.confidence && (
+                      <ConfidenceCitations targetType={h.kind === 'letter' ? 'corpus-entry' : 'evidence-card'} targetId={h.id} />
+                    )}
                   </li>
                 ))}
               </ul>

@@ -3,6 +3,7 @@ import { authenticityCases } from '../data/authenticity'
 import { corpusById } from '../data/corpus'
 import Pips from '../components/Pips'
 import CiteChip from '../components/CiteChip'
+import ConfidenceCitations from '../components/ConfidenceCitations'
 import Tag from '../components/Tag'
 import AxisPanel from '../components/AxisPanel'
 import VerdictStrip from '../components/VerdictStrip'
@@ -54,6 +55,7 @@ export default function HowWeKnow() {
                 A categorical level, not a percentage. The judgment rests on the cumulative
                 weight of independent markers — never a single number.
               </p>
+              <ConfidenceCitations targetType="authenticity-case" targetId={activeCase.id} />
             </aside>
           </div>
         </div>

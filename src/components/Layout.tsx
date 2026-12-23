@@ -203,6 +203,11 @@ export default function Layout() {
                 Chapter-and-verse references only. Read Paul in your own
                 translation alongside this project.
               </li>
+              <li>
+                <Link to="/data" className="font-display text-base text-ink-2 hover:text-oxblood transition duration-150">
+                  Data &amp; Citation
+                </Link>
+              </li>
             </ul>
           </section>
         </div>

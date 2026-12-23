@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { sourcesById } from '../data/sources'
 import ConfidenceBadge from './ConfidenceBadge'
+import ConfidenceCitations from './ConfidenceCitations'
 import PassageList from './PassageList'
 
 interface Props {
@@ -69,6 +70,7 @@ export default function SourceDrawer({ open, onClose, sourceIds, title = 'Source
                     <h3 className="font-display text-xl text-ink leading-snug">{s.title}</h3>
                     <div className="mt-2">
                       <ConfidenceBadge level={s.confidence} />
+                      <ConfidenceCitations targetType="source-note" targetId={s.id} />
                     </div>
                   </header>
                   <p className="font-text text-[14.5px] text-ink-2 leading-relaxed">{s.body}</p>
