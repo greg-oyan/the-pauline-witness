@@ -1,18 +1,22 @@
+const color = (name) => ({ opacityValue }) => opacityValue === undefined
+  ? `var(--${name})`
+  : `color-mix(in srgb, var(--${name}) calc(${opacityValue} * 100%), transparent)`
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        paper: { DEFAULT: '#f4efe4', 2: '#ebe4d4', 3: '#e3dcc8' },
-        vellum: '#faf6ec',
-        ink: { DEFAULT: '#1b1612', 2: '#3d342b', 3: '#6b5e51', 4: 'var(--ink-4)' },
-        rule: { DEFAULT: '#cdc2ad', strong: '#a8987d' },
-        oxblood: { DEFAULT: '#6d1f1a', 2: '#8a2a22' },
-        umber: '#5a4327',
-        indigo: '#1f3a55',
-        verdigris: '#4a6b54',
-        coral: { DEFAULT: '#e8a89c' },
+        paper: { DEFAULT: color('paper'), 2: color('paper-2'), 3: color('paper-3') },
+        vellum: color('vellum'),
+        ink: { DEFAULT: color('ink'), 2: color('ink-2'), 3: color('ink-3'), 4: color('ink-4') },
+        rule: { DEFAULT: color('rule'), strong: color('rule-strong') },
+        oxblood: { DEFAULT: color('oxblood'), 2: color('oxblood-2') },
+        umber: color('umber'),
+        indigo: color('indigo'),
+        verdigris: color('verdigris'),
+        coral: { DEFAULT: color('coral') },
       },
       fontFamily: {
         display: ['"Cormorant Garamond"', '"EB Garamond"', 'Georgia', 'serif'],
@@ -22,16 +26,16 @@ export default {
         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
       fontSize: {
-        'display-xl': ['132px', { lineHeight: '0.92', letterSpacing: '-0.015em' }],
-        'display-l': ['84px', { lineHeight: '0.94', letterSpacing: '-0.01em' }],
-        'display-m': ['56px', { lineHeight: '1.00', letterSpacing: '-0.005em' }],
-        'display-s': ['36px', { lineHeight: '1.10' }],
-        tag: ['10.5px', { lineHeight: '1.40', letterSpacing: '0.12em' }],
-        chip: ['11px', { lineHeight: '1.30', letterSpacing: '0.02em' }],
-        body: ['17px', { lineHeight: '1.55' }],
+        'display-xl': ['8.25rem', { lineHeight: '0.92', letterSpacing: '-0.015em' }],
+        'display-l': ['5.25rem', { lineHeight: '0.94', letterSpacing: '-0.01em' }],
+        'display-m': ['3.5rem', { lineHeight: '1.00', letterSpacing: '-0.005em' }],
+        'display-s': ['2.25rem', { lineHeight: '1.10' }],
+        tag: ['0.65625rem', { lineHeight: '1.40', letterSpacing: '0.12em' }],
+        chip: ['0.6875rem', { lineHeight: '1.30', letterSpacing: '0.02em' }],
+        body: ['1.0625rem', { lineHeight: '1.55' }],
       },
       maxWidth: {
-        measure: '65ch',
+        measure: 'var(--measure)',
         cover: '76rem',
       },
       borderRadius: {

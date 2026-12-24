@@ -9,6 +9,10 @@ import SourceDrawer from '../components/SourceDrawer'
 import Disclosure from '../components/Disclosure'
 import PassageList from '../components/PassageList'
 import Tag from '../components/Tag'
+import ReadingProgress from '../components/ReadingProgress'
+import SectionToc from '../components/SectionToc'
+import BacklinksPanel from '../components/BacklinksPanel'
+import { backlinksForTheme } from '../lib/backlinks'
 import { romanize } from '../lib/confidence'
 
 export default function ThemeDetail() {
@@ -24,8 +28,10 @@ export default function ThemeDetail() {
   if (!theme) return <Navigate to="/teaching" replace />
 
   return (
-    <article>
-      <section className="border-b border-ink">
+    <article className="reading-article">
+      <ReadingProgress />
+      <SectionToc />
+      <section id="overview" data-toc-label="Overview" tabIndex={-1} className="border-b border-ink">
         <div className="max-w-cover mx-auto px-5 sm:px-10 pt-12 pb-14">
           <nav className="tag text-ink-4 mb-8">
             <Link to="/teaching" className="hover:text-ink transition duration-150">
@@ -48,15 +54,15 @@ export default function ThemeDetail() {
       <div className="max-w-cover mx-auto px-5 sm:px-10 py-14">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-10">
           <aside className="lg:col-span-4 lg:order-2">
-            <div className="lg:sticky lg:top-28 space-y-9">
-              <div>
+            <div className="space-y-9">
+              <div id="primary-passages" data-toc-label="Primary passages" tabIndex={-1}>
                 <Tag>Primary passages</Tag>
                 <div className="mt-3">
-                  <PassageList passages={theme.primaryPassages} />
+                  <PassageList passages={theme.primaryPassages} withReader />
                 </div>
               </div>
 
-              <div>
+              <div id="read-in" data-toc-label="Read in" tabIndex={-1}>
                 <Tag>Read in</Tag>
                 <ul className="mt-3 space-y-2">
                   {theme.letterIds.map((lid) => {
@@ -95,7 +101,7 @@ export default function ThemeDetail() {
               <p>{theme.paulInBrief}</p>
             </section>
 
-            <section>
+            <section id="key-claims" data-toc-label="Key claims" tabIndex={-1}>
               <Tag className="mb-4 block">Key claims</Tag>
               <ul className="space-y-4 max-w-measure">
                 {theme.keyClaims.map((c, i) => (
@@ -109,7 +115,7 @@ export default function ThemeDetail() {
               </ul>
             </section>
 
-            <section>
+            <section id="interpretation" data-toc-label="Interpretation" tabIndex={-1}>
               <Disclosure summary="Contested territory" hint="Where critical scholarship divides">
                 <p className="prose-pauline">{theme.contestedTerritory}</p>
               </Disclosure>
@@ -129,7 +135,7 @@ export default function ThemeDetail() {
             </section>
 
             {relatedEvidence.length > 0 && (
-              <section className="pt-4">
+              <section id="evidence-cards" data-toc-label="Evidence cards" tabIndex={-1} className="pt-4">
                 <header className="mb-6">
                   <h2 className="font-display text-display-s text-ink leading-none">
                     Evidence cards
@@ -143,6 +149,7 @@ export default function ThemeDetail() {
                 </div>
               </section>
             )}
+            <BacklinksPanel links={backlinksForTheme(theme.id)} inToc />
           </div>
         </div>
       </div>
@@ -161,4 +168,3 @@ function firstSentence(s: string): string {
   const m = s.match(/^.*?\.(?:\s|$)/)
   return m ? m[0].trim() : s
 }
-

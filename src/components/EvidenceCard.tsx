@@ -16,7 +16,7 @@ export default function EvidenceCard({ card }: Props) {
   const changeView = changeViews[card.id]
 
   return (
-    <article className="bg-vellum border border-rule p-7 sm:p-8">
+    <article id={`card-${card.id}`} tabIndex={-1} className="evidence-card scroll-mt-24 bg-vellum border border-rule p-7 sm:p-8">
       <header className="grid grid-cols-1 md:grid-cols-12 gap-6 mb-6">
         <div className="md:col-span-3">
           <div className="tag mb-3">Evidence card</div>

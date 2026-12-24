@@ -6,7 +6,7 @@ export default function Home() {
     <div>
       {/* ── HERO ─────────────────────────────────────────────── */}
       <section className="border-b border-rule">
-        <div className="max-w-cover mx-auto px-5 sm:px-10 pt-16 sm:pt-24 pb-20 sm:pb-28">
+        <div className="max-w-cover mx-auto px-5 sm:px-10 pt-16 sm:pt-24 xl:pt-14 pb-20 sm:pb-28">
           <h1 className="display-claim text-5xl sm:text-7xl lg:text-display-l xl:text-display-xl text-ink max-w-cover">
             <span className="block">Take the evidence</span>
             <span className="block">seriously.</span>
@@ -21,7 +21,7 @@ export default function Home() {
             has a steadier place to stand than one that treats every text as equally direct.
           </p>
 
-          <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-3">
+          <div className="mt-12 xl:mt-10 flex flex-wrap items-center gap-x-8 gap-y-3">
             <Link
               to="/letters"
               className="inline-flex items-center gap-3 px-6 py-3.5 bg-ink text-paper hover:bg-oxblood transition duration-150"

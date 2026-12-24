@@ -18,7 +18,7 @@ export default function ReadingPathFooter({ prev, next, stepNum, totalSteps, clo
   return (
     <nav
       aria-label="Reading path navigation"
-      className="mt-24 pt-14 border-t border-rule"
+      className="reading-path-navigation mt-24 pt-14 border-t border-rule"
     >
       <div className="max-w-cover mx-auto px-5 sm:px-10">
         {stepNum && totalSteps && (
@@ -30,7 +30,7 @@ export default function ReadingPathFooter({ prev, next, stepNum, totalSteps, clo
           </div>
         )}
         {closing && (
-          <p className="font-display text-2xl sm:text-3xl text-ink text-center max-w-measure mx-auto mb-12 leading-snug">
+          <p className="reading-path-closing font-display text-2xl sm:text-3xl text-ink text-center max-w-measure mx-auto mb-12 leading-snug">
             {closing}
           </p>
         )}

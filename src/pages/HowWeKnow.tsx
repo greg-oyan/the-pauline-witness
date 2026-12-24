@@ -11,6 +11,8 @@ import SourceDrawer from '../components/SourceDrawer'
 import Disclosure from '../components/Disclosure'
 import ReadingPathFooter from '../components/ReadingPathFooter'
 import WeighAuthorship from '../components/WeighAuthorship'
+import ReadingProgress from '../components/ReadingProgress'
+import SectionToc from '../components/SectionToc'
 import { pathByNum, nextOf, prevOf } from '../readingPath'
 import { confidenceLevel, confidenceLabel, confidenceShort } from '../lib/confidence'
 
@@ -23,9 +25,11 @@ export default function HowWeKnow() {
   const compLevel = confidenceLevel[activeCase.consensusConfidence]
 
   return (
-    <article>
+    <article className="reading-article">
+      <ReadingProgress />
+      <SectionToc />
       {/* CASE HEADER */}
-      <section className="border-b border-ink">
+      <section id="overview" data-toc-label="Overview" tabIndex={-1} className="border-b border-ink">
         <div className="max-w-cover mx-auto px-5 sm:px-10 pt-12 sm:pt-16 pb-12">
           <Tag accent>Part 04 — How we know · an example</Tag>
 
@@ -63,7 +67,7 @@ export default function HowWeKnow() {
       </section>
 
       {/* THE PASSAGE — editorial framing, no quotation */}
-      <section className="border-b border-rule">
+      <section id="the-passage" data-toc-label="The passage" tabIndex={-1} className="border-b border-rule">
         <div className="max-w-cover mx-auto px-5 sm:px-10 pt-14 pb-14">
           <h2 className="font-display text-display-s sm:text-display-m text-ink leading-none">
             The passage
@@ -117,7 +121,7 @@ export default function HowWeKnow() {
       </section>
 
       {/* THE AXES */}
-      <section className="border-b border-rule">
+      <section id="diagnostic-axes" data-toc-label="The axes of diagnosis" tabIndex={-1} className="border-b border-rule">
         <div className="max-w-cover mx-auto px-5 sm:px-10 pt-14 pb-14">
           <h2 className="font-display text-display-s sm:text-display-m text-ink leading-none">
             The axes of diagnosis
@@ -142,7 +146,7 @@ export default function HowWeKnow() {
       </section>
 
       {/* VERDICT */}
-      <section>
+      <section id="verdict" data-toc-label="Verdict" tabIndex={-1}>
         <div className="max-w-cover mx-auto px-5 sm:px-10 py-16">
           <VerdictStrip
             confidence={activeCase.consensusConfidence}
