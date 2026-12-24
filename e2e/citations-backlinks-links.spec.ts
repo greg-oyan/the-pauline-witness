@@ -18,6 +18,67 @@ for (const { width, height, mobile } of [
   test.describe(`${width}×${height}`, () => {
     test.use({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile, reducedMotion: 'reduce' })
 
+    test('shows pending Search citations only in explicit draft preview', async ({ page }) => {
+      for (const [url, count] of [
+        ['./#/search', 3],
+        ['./#/search?preview=drafts', 4],
+        ['./?preview=drafts#/search', 4],
+      ] as const) {
+        await page.goto(url)
+        await page.getByRole('textbox', { name: 'Search', exact: true }).fill(heading)
+        const hit = page.getByRole('listitem').filter({
+          has: page.getByRole('heading', { name: heading, exact: true }),
+        }).last()
+        const summary = hit.getByText(`Citations (${count})`, { exact: true })
+        await summary.click()
+        const pending = hit.getByText(/Pending verification/)
+        if (count === 4) await expect(pending).toBeVisible()
+        else await expect(pending).toHaveCount(0)
+        await summary.click()
+      }
+    })
+
+    test('closes the command palette on the first Escape over a hovered citation', async ({ page }) => {
+      await page.goto(`./#/teaching/justification${cardId}`)
+      const card = page.locator(cardId)
+      await card.getByRole('button', { name: 'Citation 1: James D. G. Dunn (1983)' }).hover()
+      await expect(card.getByRole('region', { name: 'Citation preview' })).toBeVisible()
+
+      const palette = page.getByRole('dialog', { name: 'Command palette' })
+      await page.keyboard.press('Control+k')
+      await expect(palette.getByRole('combobox')).toBeFocused()
+      await page.keyboard.press('Escape')
+      await expect(palette).toBeHidden()
+    })
+
+    test('dismisses a pinned citation when its chip scrolls out of view', async ({ page }) => {
+      await page.goto(`./#/teaching/justification${cardId}`)
+      const card = page.locator(cardId)
+      const chip = card.getByRole('button', { name: 'Citation 1: James D. G. Dunn (1983)' })
+      const preview = card.getByRole('region', { name: 'Citation preview' })
+      await chip.click()
+      await expect(preview).toBeVisible()
+
+      await chip.evaluate((element) => window.scrollBy(0, element.getBoundingClientRect().bottom + 60))
+      await expect.poll(() => chip.evaluate((element) => element.getBoundingClientRect().bottom)).toBeLessThan(0)
+      await expect(preview).toBeHidden()
+      await expect(chip).toHaveAttribute('aria-expanded', 'false')
+    })
+
+    test('scrolls a deep-linked passage control below the sticky TOC', async ({ page }) => {
+      await page.goto(`./#/teaching/justification?passage=${encodeURIComponent(chapter)}${cardId}`)
+      const card = page.locator(cardId)
+      const button = card.getByRole('button', { name: reader })
+      await expect(button).toHaveAttribute('aria-expanded', 'true')
+      await expect(card.getByRole('region', { name: `Verse comparison for ${chapter}` })).toBeVisible()
+      await expect(button).toBeInViewport()
+      const toc = page.getByRole('navigation', { name: 'On this page' })
+      await expect.poll(async () => {
+        const [control, bar] = await Promise.all([button.boundingBox(), toc.boundingBox()])
+        return control && bar ? control.y - (bar.y + bar.height) : -Infinity
+      }).toBeGreaterThan(0)
+    })
+
     test('previews a verified citation, dismisses it, and opens the highlighted bibliography entry', async ({ page }) => {
       await page.goto(`./#/teaching/justification${cardId}`)
       const card = page.locator(cardId)

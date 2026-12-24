@@ -7,12 +7,10 @@ interface Props {
   targetType: ConfidenceCitation['targetType']
   targetId: string
   className?: string
-  verifiedOnly?: boolean
 }
 
-export default function ConfidenceCitations({ targetType, targetId, className = 'mt-3', verifiedOnly = false }: Props) {
-  const previewDrafts = useDraftPreview()
-  const entries = getCitationsFor(targetType, targetId, !verifiedOnly && previewDrafts)
+export default function ConfidenceCitations({ targetType, targetId, className = 'mt-3' }: Props) {
+  const entries = getCitationsFor(targetType, targetId, useDraftPreview())
   if (!entries.length) return null
 
   return (

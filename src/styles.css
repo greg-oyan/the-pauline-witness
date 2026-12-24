@@ -299,7 +299,8 @@ input::placeholder { color: var(--ink-4); opacity: 1; }
 
 .section-toc a:focus-visible { outline-offset: -4px; }
 
-[data-toc-label] { scroll-margin-block-start: calc(var(--header-height) + 55px); }
+[data-toc-label],
+.reading-article .passage-reader:not(dialog *) { scroll-margin-block-start: calc(var(--header-height) + 55px); }
 
 @media (min-width: 1024px) {
   .section-toc-inner { gap: 1rem; padding-inline: 2.5rem; }

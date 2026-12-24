@@ -16,8 +16,18 @@ export default function CitationCard({ citation, work, number }: {
 
   function show() {
     window.clearTimeout(timeout.current)
-    const bounds = trigger.current?.getBoundingClientRect()
-    if (!bounds) return
+    const button = trigger.current
+    if (!button) return
+    const bounds = button.getBoundingClientRect()
+    const visibleTop = button.closest('dialog[open]') ? 0 : Math.max(
+      0,
+      document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0,
+      button.closest('.reading-article')?.querySelector('.section-toc')?.getBoundingClientRect().bottom ?? 0,
+    )
+    if (bounds.bottom <= visibleTop || bounds.top >= window.innerHeight) {
+      hide()
+      return
+    }
     const width = Math.min(352, window.innerWidth - 24)
     const below = window.innerHeight - bounds.bottom - 16
     const above = bounds.top - 16
@@ -41,6 +51,8 @@ export default function CitationCard({ citation, work, number }: {
     }
     const escape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
+      const dialog = document.querySelector('dialog[open], [role="dialog"]')
+      if (dialog && !dialog.contains(root.current)) return
       event.preventDefault()
       event.stopImmediatePropagation()
       if (root.current?.contains(document.activeElement)) trigger.current?.focus({ preventScroll: true })

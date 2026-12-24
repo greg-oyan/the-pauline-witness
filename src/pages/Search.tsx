@@ -213,7 +213,7 @@ export default function Search() {
                       </p>
                     </Link>
                     {h.confidence && (
-                      <ConfidenceCitations targetType={h.kind === 'letter' ? 'corpus-entry' : 'evidence-card'} targetId={h.id} verifiedOnly />
+                      <ConfidenceCitations targetType={h.kind === 'letter' ? 'corpus-entry' : 'evidence-card'} targetId={h.id} />
                     )}
                   </li>
                 ))}
