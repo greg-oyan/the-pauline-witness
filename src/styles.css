@@ -11,7 +11,7 @@
   --ink: #1b1612;
   --ink-2: #3d342b;
   --ink-3: #6b5e51;
-  --ink-4: #9a8c7c;
+  --ink-4: #736353;
   --rule: #cdc2ad;
   --rule-strong: #a8987d;
   --oxblood: #6d1f1a;
@@ -79,9 +79,9 @@ body {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   font-weight: 500;
-  color: var(--ink-3);
 }
 
+:where(.tag) { color: var(--ink-3); }
 .tag-accent { color: var(--oxblood); }
 
 .leader {
@@ -159,6 +159,7 @@ body {
 /* ── Drawer scrollbar ──────────────────────────────────────── */
 .drawer-scroll::-webkit-scrollbar { width: 8px; }
 .drawer-scroll::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 4px; }
+.drawer-scroll::backdrop { background: rgb(27 22 18 / 30%); }
 
 /* ── Marker highlight in passage cards ─────────────────────── */
 mark.mark-a { background: rgba(109,31,26,0.10); color: var(--oxblood); padding: 0 2px; border-radius: 0; }

@@ -5,6 +5,18 @@ import { readingPath } from '../readingPath'
 export default function Layout() {
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [offline, setOffline] = useState(() => !navigator.onLine)
+
+  useEffect(() => {
+    const updateConnection = () => setOffline(!navigator.onLine)
+    window.addEventListener('online', updateConnection)
+    window.addEventListener('offline', updateConnection)
+    updateConnection()
+    return () => {
+      window.removeEventListener('online', updateConnection)
+      window.removeEventListener('offline', updateConnection)
+    }
+  }, [])
 
   useEffect(() => {
     setMenuOpen(false)
@@ -15,6 +27,16 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen flex flex-col tw-paper">
+      <a
+        href="#main-content"
+        onClick={(event) => {
+          event.preventDefault()
+          document.getElementById('main-content')?.focus()
+        }}
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-40 focus:bg-paper focus:px-4 focus:py-2"
+      >
+        Skip to main content
+      </a>
       <header className="border-b border-rule bg-paper/95 backdrop-blur sticky top-0 z-30">
         <div className="max-w-cover mx-auto px-5 sm:px-10 py-4 flex items-center justify-between gap-6">
           <Link to="/" className="group flex items-baseline gap-3 flex-shrink-0">
@@ -75,6 +97,7 @@ export default function Layout() {
           </nav>
 
           <button
+            type="button"
             onClick={() => setMenuOpen((v) => !v)}
             className="lg:hidden p-2 -mr-2 text-ink"
             aria-label="Toggle menu"
@@ -121,7 +144,15 @@ export default function Layout() {
         )}
       </header>
 
-      <main className="flex-1">
+      <div role="status">
+        {offline && (
+          <p className="border-b border-rule bg-paper-2 px-5 py-2 text-center text-sm text-ink">
+            You’re offline. You can keep reading this copy, but reloading may not work.
+          </p>
+        )}
+      </div>
+
+      <main id="main-content" tabIndex={-1} className="flex-1 scroll-mt-20">
         <Outlet />
       </main>
 
@@ -171,6 +202,16 @@ export default function Layout() {
               <li className="font-text text-[13px] text-ink-3 leading-snug">
                 Chapter-and-verse references only. Read Paul in your own
                 translation alongside this project.
+              </li>
+              <li>
+                <Link to="/data" className="font-display text-base text-ink-2 hover:text-oxblood transition duration-150">
+                  Data &amp; Citation
+                </Link>
+              </li>
+              <li>
+                <Link to="/style-lab" className="font-display text-base text-ink-2 hover:text-oxblood transition duration-150">
+                  SBLGNT Style Lab
+                </Link>
               </li>
             </ul>
           </section>

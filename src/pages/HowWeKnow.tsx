@@ -3,12 +3,14 @@ import { authenticityCases } from '../data/authenticity'
 import { corpusById } from '../data/corpus'
 import Pips from '../components/Pips'
 import CiteChip from '../components/CiteChip'
+import ConfidenceCitations from '../components/ConfidenceCitations'
 import Tag from '../components/Tag'
 import AxisPanel from '../components/AxisPanel'
 import VerdictStrip from '../components/VerdictStrip'
 import SourceDrawer from '../components/SourceDrawer'
 import Disclosure from '../components/Disclosure'
 import ReadingPathFooter from '../components/ReadingPathFooter'
+import WeighAuthorship from '../components/WeighAuthorship'
 import { pathByNum, nextOf, prevOf } from '../readingPath'
 import { confidenceLevel, confidenceLabel, confidenceShort } from '../lib/confidence'
 
@@ -54,6 +56,7 @@ export default function HowWeKnow() {
                 A categorical level, not a percentage. The judgment rests on the cumulative
                 weight of independent markers — never a single number.
               </p>
+              <ConfidenceCitations targetType="authenticity-case" targetId={activeCase.id} />
             </aside>
           </div>
         </div>
@@ -173,6 +176,8 @@ export default function HowWeKnow() {
           </div>
         </div>
       </section>
+
+      <WeighAuthorship />
 
       <SourceDrawer
         open={drawerOpen}

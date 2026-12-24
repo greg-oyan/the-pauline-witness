@@ -1,22 +1,25 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams, Navigate } from 'react-router-dom'
-import { lettersById } from '../data/letters'
+import { getLetterPage } from '../data/letterScaffolds'
 import { corpusById } from '../data/corpus'
 import { themes, themesById } from '../data/themes'
 import { evidence } from '../data/evidence'
 import EvidenceCard from '../components/EvidenceCard'
 import SourceDrawer from '../components/SourceDrawer'
 import ConfidenceBadge from '../components/ConfidenceBadge'
+import ConfidenceCitations from '../components/ConfidenceCitations'
 import Disclosure from '../components/Disclosure'
 import PassageList from '../components/PassageList'
 import Tag from '../components/Tag'
 import CiteChip from '../components/CiteChip'
+import useDraftPreview from '../lib/useDraftPreview'
 
 export default function LetterPage() {
   const { id } = useParams<{ id: string }>()
   const [drawerOpen, setDrawerOpen] = useState(false)
 
-  const letter = id ? lettersById[id] : undefined
+  const previewDrafts = useDraftPreview()
+  const letter = getLetterPage(id, previewDrafts)
   const corpusEntry = id ? corpusById[id as keyof typeof corpusById] : undefined
 
   const relatedEvidence = useMemo(
@@ -29,19 +32,21 @@ export default function LetterPage() {
   }
 
   const themesForLetter = themes.filter((t) => letter.themeIds.includes(t.id))
+  const isDraft = 'status' in letter
 
   return (
     <article>
       <section className="border-b border-ink">
         <div className="max-w-cover mx-auto px-5 sm:px-10 pt-12 pb-12">
           <nav className="tag text-ink-4 mb-8">
-            <Link to="/letters" className="hover:text-ink transition duration-150">
+            <Link to={isDraft ? '/letters?preview=drafts' : '/letters'} className="hover:text-ink transition duration-150">
               ← The letters
             </Link>
             <span className="mx-2 text-ink-4">/</span>
             <span className="text-ink-3">{letter.title}</span>
           </nav>
 
+          {isDraft && <p className="mb-4 border-l-4 border-oxblood bg-vellum px-3 py-2 text-sm font-semibold">Draft — pending Greg's approval</p>}
           <Tag accent>{corpusEntry.approxDate}</Tag>
 
           <h1 className="mt-5 display-claim text-5xl sm:text-6xl lg:text-display-l text-ink">
@@ -55,6 +60,7 @@ export default function LetterPage() {
             <ConfidenceBadge level={corpusEntry.confidence} size="lg" />
             <span className="tag text-ink-3">{corpusEntry.audience}</span>
           </div>
+          <ConfidenceCitations targetType="corpus-entry" targetId={corpusEntry.id} />
         </div>
       </section>
 
@@ -97,12 +103,14 @@ export default function LetterPage() {
                 </p>
               </div>
 
-              <button
-                onClick={() => setDrawerOpen(true)}
-                className="font-mono text-[11px] tracking-[0.18em] uppercase text-ink hover:text-oxblood transition duration-150 border-b border-rule hover:border-oxblood pb-0.5"
-              >
-                Open source drawer ↗
-              </button>
+              {(!isDraft || letter.sourceIds.length > 0) && (
+                <button
+                  onClick={() => setDrawerOpen(true)}
+                  className="font-mono text-[11px] tracking-[0.18em] uppercase text-ink hover:text-oxblood transition duration-150 border-b border-rule hover:border-oxblood pb-0.5"
+                >
+                  Open source drawer ↗
+                </button>
+              )}
             </div>
           </aside>
 

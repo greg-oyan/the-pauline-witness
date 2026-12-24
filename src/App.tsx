@@ -1,4 +1,6 @@
+import { lazy, Suspense } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
+import ErrorBoundary from './components/ErrorBoundary'
 import Layout from './components/Layout'
 import Home from './pages/Home'
 import Letters from './pages/Letters'
@@ -8,9 +10,20 @@ import ThemeDetail from './pages/ThemeDetail'
 import HowWeKnow from './pages/HowWeKnow'
 import Distortions from './pages/Distortions'
 import Search from './pages/Search'
+import DataPage from './pages/Data'
 import NotFound from './pages/NotFound'
 
+const StyleLab = lazy(() => import('./pages/StyleLab'))
+
 export default function App() {
+  return (
+    <ErrorBoundary>
+      <AppRoutes />
+    </ErrorBoundary>
+  )
+}
+
+function AppRoutes() {
   return (
     <Routes>
       <Route element={<Layout />}>
@@ -23,9 +36,15 @@ export default function App() {
         <Route path="teaching/:id" element={<ThemeDetail />} />
 
         <Route path="how-we-know" element={<HowWeKnow />} />
+        <Route path="style-lab" element={
+          <Suspense fallback={<p role="status" className="p-5">Loading the Style Lab…</p>}>
+            <StyleLab />
+          </Suspense>
+        } />
         <Route path="distortions" element={<Distortions />} />
 
         <Route path="search" element={<Search />} />
+        <Route path="data" element={<DataPage />} />
 
         {/* Legacy redirects from the original reference structure */}
         <Route path="corpus" element={<Navigate to="/letters" replace />} />

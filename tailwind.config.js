@@ -6,7 +6,7 @@ export default {
       colors: {
         paper: { DEFAULT: '#f4efe4', 2: '#ebe4d4', 3: '#e3dcc8' },
         vellum: '#faf6ec',
-        ink: { DEFAULT: '#1b1612', 2: '#3d342b', 3: '#6b5e51', 4: '#9a8c7c' },
+        ink: { DEFAULT: '#1b1612', 2: '#3d342b', 3: '#6b5e51', 4: 'var(--ink-4)' },
         rule: { DEFAULT: '#cdc2ad', strong: '#a8987d' },
         oxblood: { DEFAULT: '#6d1f1a', 2: '#8a2a22' },
         umber: '#5a4327',
