@@ -25,6 +25,8 @@ export default function SourceDrawer({ open, onClose, sourceIds, title = 'Source
     onClose()
     if (!targetedSource) return
     params.delete('source')
+    params.delete('passage')
+    if (new URLSearchParams(window.location.search).has('passage')) params.set('passage', '')
     navigate({ pathname, search: params.toString(), hash }, { replace: true })
   }
 
@@ -68,7 +70,7 @@ export default function SourceDrawer({ open, onClose, sourceIds, title = 'Source
           </div>
           <button
             type="button"
-              onClick={close}
+            onClick={close}
             className="text-ink-3 hover:text-oxblood p-1 transition duration-150"
             aria-label="Close drawer"
           >

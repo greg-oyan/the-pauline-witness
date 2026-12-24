@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 
 interface Entry {
   id: string
@@ -7,7 +7,7 @@ interface Entry {
 }
 
 export default function SectionToc() {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const [entries, setEntries] = useState<Entry[]>([])
   const [active, setActive] = useState('')
   const [open, setOpen] = useState(false)
@@ -89,10 +89,11 @@ export default function SectionToc() {
         <ul id={listId}>
           {entries.map(({ id, label }) => (
             <li key={id}>
-              <a href={`#${id}`} aria-current={active === id ? 'location' : undefined} onClick={(event) => {
+              <Link to={{ pathname, search, hash: id }} aria-current={active === id ? 'location' : undefined} onClick={(event) => {
+                if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
                 event.preventDefault()
                 jump(id)
-              }}>{label}</a>
+              }}>{label}</Link>
             </li>
           ))}
         </ul>

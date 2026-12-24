@@ -106,6 +106,17 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       await expect(bar).toHaveCount(0)
     })
 
+    test('opens the correct TOC section in another tab', async ({ page, context }) => {
+      await page.goto('./#/letters/romans?preview=drafts')
+      const toc = page.getByRole('navigation', { name: 'On this page' })
+      if (mobile) await toc.getByRole('button', { name: 'On this page' }).click()
+      const href = await toc.getByRole('link', { name: 'Evidence cards' }).getAttribute('href')
+      expect(href).toBe('#/letters/romans?preview=drafts#evidence-cards')
+      const tab = await context.newPage()
+      await tab.goto(new URL(href!, page.url()).href)
+      await expect(tab.locator('#evidence-cards')).toBeFocused()
+    })
+
     test('prints collapsed reading content and citations without navigation or dark ink colors', async ({ page }) => {
       await page.emulateMedia({ colorScheme: 'dark' })
       await page.goto('./#/teaching/justification')

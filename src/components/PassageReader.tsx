@@ -9,7 +9,9 @@ type ReaderState = { status: 'loading' | 'error' | 'offline' }
 
 export default function PassageReader({ passages }: { passages: PassageRef[] }) {
   const { pathname, search, hash } = useLocation()
-  const requested = new URLSearchParams(search).get('passage') ?? new URLSearchParams(window.location.search).get('passage')
+  const params = new URLSearchParams(search)
+  const sourceId = params.get('source')
+  const requested = params.get('passage') ?? new URLSearchParams(window.location.search).get('passage')
   const reader = useRef<HTMLDivElement>(null)
   const [linked, setLinked] = useState<{ ref: string; key: string } | null>(null)
   const key = createPath({ pathname, search, hash })
@@ -26,12 +28,13 @@ export default function PassageReader({ passages }: { passages: PassageRef[] }) 
         return (!dialog || dialog.open) && element.getClientRects().length > 0 &&
           element.dataset.passageRefs?.split('\n').includes(requested)
       })
-      const selected = candidates.find((element) => element.closest('dialog[open]')) ??
-        candidates.find((element) => anchor?.contains(element)) ?? candidates[0]
+      const selected = sourceId
+        ? candidates.find((element) => element.closest('[data-source-note]')?.id === sourceId)
+        : candidates.find((element) => anchor?.contains(element)) ?? candidates[0]
       if (selected === reader.current) setLinked({ ref: requested, key })
     })
     return () => cancelAnimationFrame(frame)
-  }, [hash, key, matches, requested])
+  }, [hash, key, matches, requested, sourceId])
 
   useEffect(() => {
     if (!linkedRef) return
@@ -51,7 +54,8 @@ export default function PassageReader({ passages }: { passages: PassageRef[] }) 
     const section = reader.current?.parentElement?.closest<HTMLElement>('[id]')
     const source = reader.current?.closest<HTMLElement>('[data-source-note]')
     if (source) params.set('source', source.id)
-    url.hash = createPath({ pathname, search: params.toString(), hash: hash || (section && !source ? section.id : '') })
+    else params.delete('source')
+    url.hash = createPath({ pathname, search: params.toString(), hash: source ? '' : section?.id ?? hash })
     return url.href
   }
 

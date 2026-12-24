@@ -111,5 +111,49 @@ for (const { width, height, mobile } of [
       await expect(page.locator(cardId).getByRole('button', { name: reader })).toHaveAttribute('aria-expanded', 'false')
       expect(requests).toEqual([])
     })
+
+    test('reopens the source note that shared a passage even when another note lists it', async ({ page, context }) => {
+      await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+      await page.goto('./#/teaching/justification?source=src-works-of-law')
+      const note = page.locator('#src-works-of-law')
+      await note.getByRole('button', { name: reader }).click()
+      await note.getByRole('combobox', { name: 'Passage' }).selectOption('Galatians 2:16')
+      await note.getByRole('button', { name: 'Copy link' }).click()
+      await expect(note.getByText('Copied', { exact: true })).toBeVisible()
+      await page.goto(await page.evaluate(() => navigator.clipboard.readText()))
+      await expect(note.getByRole('combobox', { name: 'Passage' })).toHaveValue('Galatians 2:16')
+      await expect(page.locator('#src-justification-faith-language').getByRole('button', { name: reader }))
+        .toHaveAttribute('aria-expanded', 'false')
+    })
+
+    test('shares the current reader instead of the arrival section', async ({ page, context }) => {
+      await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+      await page.goto(`./#/teaching/justification?passage=${encodeURIComponent(chapter)}${cardId}`)
+      await expect(page.locator(cardId).getByRole('combobox', { name: 'Passage' })).toHaveValue(chapter)
+      const primary = page.locator('#primary-passages')
+      await primary.getByRole('button', { name: reader }).click()
+      await primary.getByRole('button', { name: 'Copy link' }).click()
+      await expect(primary.getByText('Copied', { exact: true })).toBeVisible()
+      await page.goto(await page.evaluate(() => navigator.clipboard.readText()))
+      await expect(page).toHaveURL(/#primary-passages$/)
+      await expect(primary.getByRole('combobox', { name: 'Passage' })).toHaveValue(chapter)
+      await expect(page.locator(cardId).getByRole('button', { name: reader })).toHaveAttribute('aria-expanded', 'false')
+    })
+
+    test('does not reopen a closed source link elsewhere and only offers readable source passages', async ({ page }) => {
+      await page.goto(`./#/teaching/law-torah?filter=keep&source=src-law-romans-7&passage=${encodeURIComponent('Romans 7:7–25')}`)
+      const drawer = page.getByRole('dialog')
+      await expect(drawer.locator('#src-law-romans-7').getByRole('combobox', { name: 'Passage' })).toHaveValue('Romans 7:7–25')
+      for (const [id, unsupported] of [['src-works-of-law', /Dead Sea Scrolls/], ['src-galatians-1-2-vs-acts', /^Acts 9:/]] as const) {
+        const note = drawer.locator(`#${id}`)
+        await expect(note.getByText(unsupported)).toBeVisible()
+        await note.getByRole('button', { name: reader }).click()
+        await expect(note.getByRole('option', { name: unsupported })).toHaveCount(0)
+      }
+      await drawer.getByRole('button', { name: 'Close drawer' }).click()
+      await expect(drawer).toBeHidden()
+      await expect(page).toHaveURL(/#\/teaching\/law-torah\?filter=keep$/)
+      await expect(page.locator('#primary-passages').getByRole('button', { name: reader })).toHaveAttribute('aria-expanded', 'false')
+    })
   })
 }

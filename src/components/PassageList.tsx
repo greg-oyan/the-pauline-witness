@@ -1,6 +1,7 @@
 import type { PassageRef } from '../data/types'
 import CiteChip from './CiteChip'
 import PassageReader from './PassageReader'
+import { parsePassage } from '../lib/passageReader'
 
 interface Props {
   passages: PassageRef[]
@@ -39,7 +40,7 @@ export default function PassageList({ passages, variant = 'block', withReader = 
           </li>
         ))}
       </ul>
-      {withReader && <div className="mt-3"><PassageReader passages={passages} /></div>}
+      {withReader && <div className="mt-3 empty:hidden"><PassageReader passages={passages.filter(({ ref }) => parsePassage(ref))} /></div>}
     </>
   )
 }
