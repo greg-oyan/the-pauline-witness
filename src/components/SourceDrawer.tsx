@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { sourcesById } from '../data/sources'
 import ConfidenceBadge from './ConfidenceBadge'
 import ConfidenceCitations from './ConfidenceCitations'
@@ -13,10 +14,23 @@ interface Props {
 
 export default function SourceDrawer({ open, onClose, sourceIds, title = 'Sources & notes' }: Props) {
   const drawer = useRef<HTMLDialogElement>(null)
+  const { pathname, search, hash } = useLocation()
+  const navigate = useNavigate()
+  const params = new URLSearchParams(search)
+  const source = params.get('source')
+  const targetedSource = source && sourceIds.includes(source) ? source : null
+  const visible = open || !!targetedSource
+
+  function close() {
+    onClose()
+    if (!targetedSource) return
+    params.delete('source')
+    navigate({ pathname, search: params.toString(), hash }, { replace: true })
+  }
 
   useEffect(() => {
     const dialog = drawer.current
-    if (!open || !dialog) return
+    if (!visible || !dialog) return
     dialog.showModal()
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -24,7 +38,14 @@ export default function SourceDrawer({ open, onClose, sourceIds, title = 'Source
       dialog.close()
       document.body.style.overflow = prev
     }
-  }, [open])
+  }, [visible])
+
+  useEffect(() => {
+    if (!targetedSource) return
+    const note = document.getElementById(targetedSource)
+    note?.focus({ preventScroll: true })
+    note?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+  }, [targetedSource])
 
   return (
     <dialog
@@ -33,10 +54,10 @@ export default function SourceDrawer({ open, onClose, sourceIds, title = 'Source
       aria-label={title}
       onCancel={(event) => {
         event.preventDefault()
-        onClose()
+        close()
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose()
+        if (event.target === event.currentTarget) close()
       }}
     >
       <div className="min-h-full">
@@ -47,7 +68,7 @@ export default function SourceDrawer({ open, onClose, sourceIds, title = 'Source
           </div>
           <button
             type="button"
-            onClick={onClose}
+              onClick={close}
             className="text-ink-3 hover:text-oxblood p-1 transition duration-150"
             aria-label="Close drawer"
           >
@@ -65,7 +86,7 @@ export default function SourceDrawer({ open, onClose, sourceIds, title = 'Source
               const s = sourcesById[sid]
               if (!s) return null
               return (
-                <article key={sid}>
+                <article key={sid} id={sid} data-source-note="" tabIndex={-1} className="scroll-mt-24">
                   <header className="mb-3">
                     <h3 className="font-display text-xl text-ink leading-snug">{s.title}</h3>
                     <div className="mt-2">
@@ -77,7 +98,7 @@ export default function SourceDrawer({ open, onClose, sourceIds, title = 'Source
                   {s.passages.length > 0 && (
                     <div className="mt-4 pt-4 border-t border-rule">
                       <div className="tag mb-2 text-ink-3">References</div>
-                      <PassageList passages={s.passages} />
+                      <PassageList passages={s.passages} withReader />
                     </div>
                   )}
                 </article>

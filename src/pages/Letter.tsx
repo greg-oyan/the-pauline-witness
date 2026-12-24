@@ -12,7 +12,11 @@ import Disclosure from '../components/Disclosure'
 import PassageList from '../components/PassageList'
 import Tag from '../components/Tag'
 import CiteChip from '../components/CiteChip'
+import ReadingProgress from '../components/ReadingProgress'
+import SectionToc from '../components/SectionToc'
 import useDraftPreview from '../lib/useDraftPreview'
+import BacklinksPanel from '../components/BacklinksPanel'
+import { backlinksForLetter } from '../lib/backlinks'
 
 export default function LetterPage() {
   const { id } = useParams<{ id: string }>()
@@ -35,8 +39,10 @@ export default function LetterPage() {
   const isDraft = 'status' in letter
 
   return (
-    <article>
-      <section className="border-b border-ink">
+    <article className="reading-article">
+      <ReadingProgress />
+      <SectionToc />
+      <section id="overview" data-toc-label="Overview" tabIndex={-1} className="border-b border-ink">
         <div className="max-w-cover mx-auto px-5 sm:px-10 pt-12 pb-12">
           <nav className="tag text-ink-4 mb-8">
             <Link to={isDraft ? '/letters?preview=drafts' : '/letters'} className="hover:text-ink transition duration-150">
@@ -67,16 +73,16 @@ export default function LetterPage() {
       <div className="max-w-cover mx-auto px-5 sm:px-10 py-14">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-10">
           <aside className="lg:col-span-4 lg:order-2">
-            <div className="lg:sticky lg:top-28 space-y-9">
-              <div>
+            <div className="space-y-9">
+              <div id="key-passages" data-toc-label="Key passages" tabIndex={-1}>
                 <Tag>Key passages</Tag>
                 <div className="mt-3">
-                  <PassageList passages={letter.keyPassages} />
+                  <PassageList passages={letter.keyPassages} withReader />
                 </div>
               </div>
 
               {themesForLetter.length > 0 && (
-                <div>
+                <div id="connected-themes" data-toc-label="Connected themes" tabIndex={-1}>
                   <Tag>Connected themes</Tag>
                   <ul className="mt-3 space-y-2">
                     {themesForLetter.map((t) => (
@@ -119,14 +125,14 @@ export default function LetterPage() {
               <p>{letter.occasion}</p>
             </section>
 
-            <section>
+            <section id="literary-shape" data-toc-label="Literary shape" tabIndex={-1}>
               <Tag className="mb-4 block">Literary shape</Tag>
               <p className="font-text text-[16px] text-ink-2 leading-relaxed max-w-measure">
                 {letter.literaryShape}
               </p>
             </section>
 
-            <section>
+            <section id="letter-movement" data-toc-label="Movement of the letter" tabIndex={-1}>
               <Disclosure
                 summary="Movement of the letter"
                 hint="Section-by-section, in the letter’s own order"
@@ -148,7 +154,7 @@ export default function LetterPage() {
             </section>
 
             {relatedEvidence.length > 0 && (
-              <section className="pt-4">
+              <section id="evidence-cards" data-toc-label="Evidence cards" tabIndex={-1} className="pt-4">
                 <header className="mb-6">
                   <h2 className="font-display text-display-s text-ink leading-none">
                     Evidence cards
@@ -162,6 +168,7 @@ export default function LetterPage() {
                 </div>
               </section>
             )}
+            <BacklinksPanel links={backlinksForLetter(letter.id)} inToc />
           </div>
         </div>
       </div>

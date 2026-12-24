@@ -1,12 +1,17 @@
 import { useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import Tag from '../components/Tag'
 import { datasetVersion, repositoryUrl, versionHistory } from '../data/versionHistory'
 import { citationFiles, datasets, downloadFile, exportDataset } from '../lib/exportData'
+import { verifiedWorks } from '../lib/searchDestinations'
+import BacklinksPanel from '../components/BacklinksPanel'
+import { backlinksForWork } from '../lib/backlinks'
 
 const buttonStyle = 'border border-ink px-3 py-2 text-sm hover:bg-ink hover:text-paper'
 
 export default function DataPage() {
   const [copyStatus, setCopyStatus] = useState('')
+  const { hash } = useLocation()
 
   async function copyCitation(format: keyof typeof citationFiles) {
     const file = citationFiles[format]
@@ -62,6 +67,20 @@ export default function DataPage() {
           })}
         </div>
         <p role="status" className="mt-2 min-h-6 text-sm text-ink-3">{copyStatus}</p>
+      </section>
+
+      <section className="mt-8" aria-labelledby="bibliography-heading">
+        <h2 id="bibliography-heading" className="font-display text-3xl">Verified bibliography</h2>
+        <ul className="mt-4 divide-y divide-rule">
+          {verifiedWorks.map((work) => (
+            <li key={work.id} id={`bib-${work.id}`} tabIndex={-1}
+              data-targeted={hash === `#bib-${work.id}`} className="bibliography-entry py-3 text-ink-2">
+              {work.authors.join('; ')} ({work.year}).{' '}
+              {work.url ? <a href={work.url} className="text-oxblood underline">{work.title}</a> : <cite>{work.title}</cite>}
+              <BacklinksPanel links={backlinksForWork(work.id)} />
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="mt-8" aria-labelledby="history-heading">

@@ -1,4 +1,5 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { createPath, useLocation } from 'react-router-dom'
 import type { PassageRef } from '../data/types'
 import { loadPassageTexts, lookupVerses, parsePassage } from '../lib/passageReader'
 import Disclosure from './Disclosure'
@@ -7,20 +8,78 @@ type ReaderState = { status: 'loading' | 'error' | 'offline' }
   | { status: 'ready'; texts: Awaited<ReturnType<typeof loadPassageTexts>> }
 
 export default function PassageReader({ passages }: { passages: PassageRef[] }) {
+  const { pathname, search, hash } = useLocation()
+  const requested = new URLSearchParams(search).get('passage') ?? new URLSearchParams(window.location.search).get('passage')
+  const reader = useRef<HTMLDivElement>(null)
+  const [linked, setLinked] = useState<{ ref: string; key: string } | null>(null)
+  const key = createPath({ pathname, search, hash })
   const refs = [...new Set(passages.map(({ ref }) => ref))]
+  const matches = !!requested && refs.includes(requested)
+  const linkedRef = linked?.key === key ? linked.ref : null
+
+  useEffect(() => {
+    if (!requested || !matches) return
+    const frame = requestAnimationFrame(() => {
+      const anchor = hash ? document.getElementById(hash.slice(1)) : null
+      const candidates = [...document.querySelectorAll<HTMLDivElement>('[data-passage-refs]')].filter((element) => {
+        const dialog = element.closest('dialog')
+        return (!dialog || dialog.open) && element.getClientRects().length > 0 &&
+          element.dataset.passageRefs?.split('\n').includes(requested)
+      })
+      const selected = candidates.find((element) => element.closest('dialog[open]')) ??
+        candidates.find((element) => anchor?.contains(element)) ?? candidates[0]
+      if (selected === reader.current) setLinked({ ref: requested, key })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [hash, key, matches, requested])
+
+  useEffect(() => {
+    if (!linkedRef) return
+    const frame = requestAnimationFrame(() => {
+      reader.current?.scrollIntoView({
+        block: 'start',
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [key, linkedRef])
+
+  function shareUrl(ref: string) {
+    const url = new URL(window.location.href)
+    const params = new URLSearchParams(search)
+    params.set('passage', ref)
+    const section = reader.current?.parentElement?.closest<HTMLElement>('[id]')
+    const source = reader.current?.closest<HTMLElement>('[data-source-note]')
+    if (source) params.set('source', source.id)
+    url.hash = createPath({ pathname, search: params.toString(), hash: hash || (section && !source ? section.id : '') })
+    return url.href
+  }
+
   if (refs.length === 0) return null
   return (
-    <Disclosure summary="Read passage (English + Greek)">
-      <PassagePanel refs={refs} />
-    </Disclosure>
+    <div ref={reader} data-passage-refs={refs.join('\n')} className="passage-reader">
+      <Disclosure key={linkedRef ?? 'closed'} summary="Read passage (English + Greek)" defaultOpen={!!linkedRef} printable={false}>
+        <PassagePanel refs={refs} initialRef={linkedRef ?? refs[0]} shareUrl={shareUrl} />
+      </Disclosure>
+    </div>
   )
 }
 
-function PassagePanel({ refs }: { refs: string[] }) {
+function PassagePanel({ refs, initialRef, shareUrl }: { refs: string[]; initialRef: string; shareUrl: (ref: string) => string }) {
   const selectId = useId()
-  const [ref, setRef] = useState(refs[0])
+  const [ref, setRef] = useState(initialRef)
   const [attempt, setAttempt] = useState(0)
+  const [copyStatus, setCopyStatus] = useState('')
   const [state, setState] = useState<ReaderState>({ status: 'loading' })
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(shareUrl(ref))
+      setCopyStatus('Copied')
+    } catch {
+      setCopyStatus('Could not copy the passage link.')
+    }
+  }
 
   useEffect(() => {
     let ignore = false
@@ -39,9 +98,13 @@ function PassagePanel({ refs }: { refs: string[] }) {
     <div className="border border-rule bg-paper p-3 sm:p-5">
       <label htmlFor={selectId} className="block font-semibold text-sm">Passage</label>
       <select id={selectId} className="mt-1 w-full max-w-full border border-ink bg-vellum p-2 text-sm"
-        value={ref} onChange={(event) => setRef(event.target.value)}>
+        value={ref} onChange={(event) => { setRef(event.target.value); setCopyStatus('') }}>
         {refs.map((item) => <option key={item}>{item}</option>)}
       </select>
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 text-sm">
+        <button type="button" className="border border-rule-strong px-3 hover:underline" onClick={() => void copyLink()}>Copy link</button>
+        <span aria-live="polite">{copyStatus}</span>
+      </div>
       {state.status === 'loading' && <p className="mt-3" role="status">Loading English and Greek texts…</p>}
       {(state.status === 'error' || state.status === 'offline') && (
         <div className="mt-3">

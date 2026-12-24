@@ -4,6 +4,14 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      {
+        let theme;
+        try { theme = JSON.parse(localStorage.getItem('pw-reading-prefs'))?.theme; } catch {}
+        document.documentElement.dataset.theme = ['light', 'sepia', 'dark'].includes(theme)
+          ? theme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+    </script>
     <meta name="description" content="The Pauline Witness — reconstructing Paul's authentic teaching from the strongest textual evidence." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -31,7 +39,9 @@
         <noscript><p class="mt-5">Enable JavaScript to open the reading.</p></noscript>
       </main>
     </div>
-    <small style="display:block;font:12px/1.5 system-ui;margin:4px 0">Built by <a href="https://greg-oyan.github.io/" style="color:inherit">Greg Oyan</a></small>
+    <aside aria-label="Attribution" class="site-credit">
+      <small style="display:block;font:12px/1.5 system-ui;margin:4px 0">Built by <a href="https://greg-oyan.github.io/" style="color:inherit">Greg Oyan</a></small>
+    </aside>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

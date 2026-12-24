@@ -49,7 +49,7 @@ export default function WeighAuthorship() {
   const result = weighEvidence(cues, weights)
 
   return (
-    <section className="border-t border-rule" aria-labelledby="weigh-heading">
+    <section id="weigh-authorship" data-toc-label="Weigh it yourself" tabIndex={-1} className="border-t border-rule" aria-labelledby="weigh-heading">
       <div className="max-w-cover mx-auto px-5 sm:px-10 py-12 sm:py-14">
         <h2 id="weigh-heading" className="font-display text-display-s sm:text-display-m leading-none">Weigh it yourself</h2>
         <p className="mt-4 max-w-measure leading-relaxed text-ink-2">

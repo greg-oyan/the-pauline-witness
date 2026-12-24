@@ -63,6 +63,10 @@ test.describe('mobile keyboard controls', () => {
     await expect(search).toHaveValue('Romans')
 
     await page.keyboard.press('Tab')
+    await expect(page.getByRole('button', { name: 'Filters', exact: true })).toBeFocused()
+    await page.keyboard.press('Enter')
+
+    await page.keyboard.press('Tab')
     const filter = page.getByRole('checkbox', { name: 'Letter / Corpus entry', exact: true })
     await expect(filter).toBeFocused()
     await page.keyboard.press('Space')

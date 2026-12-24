@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { corpus } from '../data/corpus'
 import { themes } from '../data/themes'
@@ -8,6 +8,7 @@ import ConfidenceBadge from '../components/ConfidenceBadge'
 import ConfidenceCitations from '../components/ConfidenceCitations'
 import Tag from '../components/Tag'
 import type { Confidence } from '../data/types'
+import { evidenceDestination } from '../lib/searchDestinations'
 
 type Kind = 'letter' | 'theme' | 'claim'
 
@@ -33,19 +34,20 @@ const confidenceLabels: Record<Confidence, string> = {
   'minority-view': 'Minority view',
 }
 
+const defaultKinds = { letter: true, theme: true, claim: true }
+const defaultConfidences = {
+  'broad-consensus': true,
+  'majority-view': true,
+  contested: true,
+  'minority-view': true,
+}
+
 export default function Search() {
   const [q, setQ] = useState('')
-  const [kinds, setKinds] = useState<Record<Kind, boolean>>({
-    letter: true,
-    theme: true,
-    claim: true,
-  })
-  const [confidences, setConfidences] = useState<Record<Confidence, boolean>>({
-    'broad-consensus': true,
-    'majority-view': true,
-    contested: true,
-    'minority-view': true,
-  })
+  const [kinds, setKinds] = useState(defaultKinds)
+  const [confidences, setConfidences] = useState(defaultConfidences)
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const query = useRef<HTMLInputElement>(null)
 
   const allHits: Hit[] = useMemo(() => {
     const hits: Hit[] = []
@@ -70,13 +72,15 @@ export default function Search() {
       })
     })
     evidence.forEach((e) => {
+      const to = evidenceDestination(e)
+      if (!to) return
       hits.push({
         kind: 'claim',
         id: e.id,
         title: e.title,
         snippet: `${e.claim} ${e.responsibleFrame}`,
         confidence: e.confidence,
-        to: '/teaching',
+        to,
       })
     })
     return hits
@@ -89,6 +93,13 @@ export default function Search() {
     if (!term) return true
     return h.title.toLowerCase().includes(term) || h.snippet.toLowerCase().includes(term)
   })
+
+  function reset() {
+    setQ('')
+    setKinds(defaultKinds)
+    setConfidences(defaultConfidences)
+    query.current?.focus()
+  }
 
   return (
     <article>
@@ -108,59 +119,67 @@ export default function Search() {
         </div>
       </section>
 
-      <div className="max-w-cover mx-auto px-5 sm:px-10 py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-          <aside className="lg:col-span-3 space-y-9">
+      <div className="max-w-cover mx-auto px-5 sm:px-10 py-6 lg:py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10">
+          <aside className="lg:col-span-3 space-y-4 lg:space-y-9">
             <div>
               <label htmlFor="search-query" className="tag mb-3 block">Search</label>
               <input
                 id="search-query"
+                ref={query}
                 type="text"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="justification, resurrection…"
-                className="w-full px-4 py-3 border border-rule bg-vellum text-ink focus:outline-none focus:border-ink transition duration-150 font-text text-[15px]"
+                className="w-full px-4 py-3 border border-rule-strong bg-vellum text-ink focus:border-ink transition duration-150 font-text text-[15px]"
                 autoFocus
               />
             </div>
 
-            <fieldset>
-              <legend className="tag mb-3">Kind</legend>
-              <div className="space-y-2.5">
-                {(Object.keys(kinds) as Kind[]).map((k) => (
-                  <label key={k} className="flex items-center gap-3 text-[14px] text-ink-2 font-text">
-                    <input
-                      type="checkbox"
-                      checked={kinds[k]}
-                      onChange={(e) =>
-                        setKinds((s) => ({ ...s, [k]: e.target.checked }))
-                      }
-                      className="border-rule text-ink focus:ring-ink"
-                    />
-                    {kindLabels[k]}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+            <button type="button" className="lg:hidden border border-rule-strong px-3"
+              aria-expanded={filtersOpen} aria-controls="search-filters" onClick={() => setFiltersOpen(!filtersOpen)}>
+              Filters
+            </button>
 
-            <fieldset>
-              <legend className="tag mb-3">Confidence</legend>
-              <div className="space-y-2.5">
-                {(Object.keys(confidences) as Confidence[]).map((c) => (
-                  <label key={c} className="flex items-center gap-3 text-[14px] text-ink-2 font-text">
-                    <input
-                      type="checkbox"
-                      checked={confidences[c]}
-                      onChange={(e) =>
-                        setConfidences((s) => ({ ...s, [c]: e.target.checked }))
-                      }
-                      className="border-rule text-ink focus:ring-ink"
-                    />
-                    {confidenceLabels[c]}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+            <div id="search-filters" className={`${filtersOpen ? 'block' : 'hidden'} lg:block space-y-4 lg:space-y-9`}>
+              <fieldset>
+                <legend className="tag mb-3">Kind</legend>
+                <div className="space-y-2.5">
+                  {(Object.keys(kinds) as Kind[]).map((k) => (
+                    <label key={k} className="flex items-center gap-3 text-[14px] text-ink-2 font-text">
+                      <input
+                        type="checkbox"
+                        checked={kinds[k]}
+                        onChange={(e) =>
+                          setKinds((s) => ({ ...s, [k]: e.target.checked }))
+                        }
+                        className="border-rule text-ink focus:ring-ink"
+                      />
+                      {kindLabels[k]}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend className="tag mb-3">Confidence</legend>
+                <div className="space-y-2.5">
+                  {(Object.keys(confidences) as Confidence[]).map((c) => (
+                    <label key={c} className="flex items-center gap-3 text-[14px] text-ink-2 font-text">
+                      <input
+                        type="checkbox"
+                        checked={confidences[c]}
+                        onChange={(e) =>
+                          setConfidences((s) => ({ ...s, [c]: e.target.checked }))
+                        }
+                        className="border-rule text-ink focus:ring-ink"
+                      />
+                      {confidenceLabels[c]}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            </div>
 
             <div className="tag text-ink-4" role="status">
               {filtered.length} result{filtered.length === 1 ? '' : 's'}
@@ -170,7 +189,10 @@ export default function Search() {
           <div className="lg:col-span-9">
             {filtered.length === 0 ? (
               <div className="border border-dashed border-rule p-10 text-center text-ink-3 italic font-text">
-                No results for those filters.
+                <p>No results for those filters.</p>
+                <button type="button" className="mt-3 border border-rule-strong px-3 text-ink not-italic" onClick={reset}>
+                  Clear search and reset filters
+                </button>
               </div>
             ) : (
               <ul className="divide-y divide-rule border-y border-rule">
@@ -180,9 +202,9 @@ export default function Search() {
                       <div className="flex flex-wrap items-baseline justify-between gap-3 mb-2">
                         <div className="flex items-baseline gap-3 flex-wrap">
                           <Tag>{kindLabels[h.kind]}</Tag>
-                          <h3 className="font-display text-xl sm:text-2xl text-ink group-hover:text-oxblood transition duration-150 leading-snug">
+                          <h2 className="font-display text-xl sm:text-2xl text-ink group-hover:text-oxblood transition duration-150 leading-snug">
                             {h.title}
-                          </h3>
+                          </h2>
                         </div>
                         {h.confidence && <ConfidenceBadge level={h.confidence} />}
                       </div>
@@ -191,7 +213,7 @@ export default function Search() {
                       </p>
                     </Link>
                     {h.confidence && (
-                      <ConfidenceCitations targetType={h.kind === 'letter' ? 'corpus-entry' : 'evidence-card'} targetId={h.id} />
+                      <ConfidenceCitations targetType={h.kind === 'letter' ? 'corpus-entry' : 'evidence-card'} targetId={h.id} verifiedOnly />
                     )}
                   </li>
                 ))}

@@ -1,11 +1,30 @@
 import { NavLink, Outlet, Link, useLocation } from 'react-router-dom'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { readingPath } from '../readingPath'
+import ReadingControls from './ReadingControls'
+import type { ReadingControlsHandle } from './ReadingControls'
+import CommandPalette from './CommandPalette'
 
 export default function Layout() {
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const [offline, setOffline] = useState(() => !navigator.onLine)
+  const header = useRef<HTMLElement>(null)
+  const readingControls = useRef<ReadingControlsHandle>(null)
+
+  useEffect(() => {
+    const element = header.current
+    if (!element) return
+    const style = document.documentElement.style
+    const update = () => style.setProperty('--header-height', `${element.offsetHeight}px`)
+    const observer = new ResizeObserver(update)
+    update()
+    observer.observe(element)
+    return () => {
+      observer.disconnect()
+      style.removeProperty('--header-height')
+    }
+  }, [])
 
   useEffect(() => {
     const updateConnection = () => setOffline(!navigator.onLine)
@@ -20,8 +39,19 @@ export default function Layout() {
 
   useEffect(() => {
     setMenuOpen(false)
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+    window.scrollTo({ top: 0, behavior: 'instant' })
   }, [location.pathname])
+
+  useEffect(() => {
+    if (!location.hash) return
+    const anchor = document.getElementById(location.hash.slice(1))
+    if (!anchor) return
+    const frame = requestAnimationFrame(() => {
+      anchor.focus({ preventScroll: true })
+      anchor.scrollIntoView({ behavior: 'instant' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [location.key, location.hash])
 
   const onHome = location.pathname === '/'
 
@@ -37,9 +67,9 @@ export default function Layout() {
       >
         Skip to main content
       </a>
-      <header className="border-b border-rule bg-paper/95 backdrop-blur sticky top-0 z-30">
-        <div className="max-w-cover mx-auto px-5 sm:px-10 py-4 flex items-center justify-between gap-6">
-          <Link to="/" className="group flex items-baseline gap-3 flex-shrink-0">
+      <header ref={header} className="site-header border-b border-rule bg-paper/95 backdrop-blur sticky top-0 z-30">
+        <div className="max-w-cover mx-auto px-5 sm:px-10 py-2.5 flex items-center justify-between gap-2 sm:gap-4">
+          <Link to="/" className="group flex items-center gap-3">
             <span className="font-display text-[22px] text-ink leading-none group-hover:text-oxblood transition duration-150">
               The Pauline Witness
             </span>
@@ -47,7 +77,7 @@ export default function Layout() {
 
           <nav
             aria-label="Reading path"
-            className="hidden lg:flex items-center gap-7"
+            className="hidden lg:flex items-center gap-3 xl:gap-5 ml-auto"
           >
             {readingPath.map((node) => (
               <NavLink
@@ -71,7 +101,7 @@ export default function Layout() {
                     <span>{node.shortLabel}</span>
                     {isActive && (
                       <span
-                        className="absolute -bottom-1.5 left-0 right-0 h-px bg-ink"
+                        className="absolute bottom-0 left-0 right-0 h-px bg-ink"
                         aria-hidden="true"
                       />
                     )}
@@ -96,17 +126,22 @@ export default function Layout() {
             )}
           </nav>
 
-          <button
-            type="button"
-            onClick={() => setMenuOpen((v) => !v)}
-            className="lg:hidden p-2 -mr-2 text-ink"
-            aria-label="Toggle menu"
-            aria-expanded={menuOpen}
-          >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
-              {menuOpen ? <path d="M6 6l12 12M6 18L18 6" /> : <path d="M4 8h16M4 16h16" />}
-            </svg>
-          </button>
+          <div className="flex items-center flex-shrink-0">
+            <CommandPalette onReadingPreferences={() => readingControls.current?.open()}
+              onTheme={(theme) => readingControls.current?.setTheme(theme)} />
+            <ReadingControls ref={readingControls} />
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              className="lg:hidden p-2 -mr-2 text-ink"
+              aria-label="Toggle menu"
+              aria-expanded={menuOpen}
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
+                {menuOpen ? <path d="M6 6l12 12M6 18L18 6" /> : <path d="M4 8h16M4 16h16" />}
+              </svg>
+            </button>
+          </div>
         </div>
 
         {menuOpen && (
@@ -156,7 +191,7 @@ export default function Layout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-ink mt-24 bg-paper-2">
+      <footer className="site-footer border-t border-ink mt-24 bg-paper-2">
         <div className="max-w-cover mx-auto px-5 sm:px-10 py-14 grid grid-cols-1 md:grid-cols-3 gap-10">
           <section>
             <div className="tag mb-3">Colophon</div>

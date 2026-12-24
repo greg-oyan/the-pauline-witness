@@ -3,6 +3,8 @@ import { caricatures } from '../data/caricatures'
 import { themesById } from '../data/themes'
 import Disclosure from '../components/Disclosure'
 import PassageList from '../components/PassageList'
+import ReadingProgress from '../components/ReadingProgress'
+import SectionToc from '../components/SectionToc'
 import Tag from '../components/Tag'
 import ReadingPathFooter from '../components/ReadingPathFooter'
 import { pathByNum, prevOf } from '../readingPath'
@@ -10,8 +12,10 @@ import { pathByNum, prevOf } from '../readingPath'
 export default function Distortions() {
   const node = pathByNum[5]
   return (
-    <article>
-      <section className="border-b border-ink">
+    <article className="reading-article">
+      <ReadingProgress />
+      <SectionToc />
+      <section id="overview" data-toc-label="Overview" tabIndex={-1} className="border-b border-ink">
         <div className="max-w-cover mx-auto px-5 sm:px-10 pt-12 sm:pt-16 pb-12">
           <Tag accent>Part 05 — What gets distorted</Tag>
           <div className="mt-7 grid grid-cols-1 lg:grid-cols-12 gap-10">
@@ -33,7 +37,7 @@ export default function Distortions() {
 
       <div className="max-w-cover mx-auto px-5 sm:px-10 py-14 space-y-24">
         {caricatures.map((c) => (
-          <section key={c.id}>
+          <section key={c.id} id={c.id} data-toc-label={c.id === 'paul-invented-christianity' ? 'Paul invented Christianity' : 'Cheap grace'} tabIndex={-1}>
             <blockquote className="border-l-2 border-oxblood pl-5 sm:pl-7 mb-12 max-w-measure">
               <p className="font-display italic text-2xl sm:text-3xl text-ink leading-snug">
                 {c.caricature}
@@ -52,7 +56,7 @@ export default function Distortions() {
                 <div className="bg-vellum border border-rule p-7">
                   <Tag>Primary evidence</Tag>
                   <div className="mt-4">
-                    <PassageList passages={c.primaryEvidence} />
+                    <PassageList passages={c.primaryEvidence} withReader />
                   </div>
                 </div>
 
@@ -85,23 +89,25 @@ export default function Distortions() {
           </section>
         ))}
 
-        <Disclosure
-          summary="Why hold the difficulty rather than smooth it"
-          hint="A closing word on the four-slot discipline"
-        >
-          <div className="prose-pauline">
-            <p>
-              Each evidence and caricature card holds four slots: the claim, the evidence that
-              carries it, the tension that does not resolve, and the frame a responsible reader
-              should adopt. The third slot is the disciplinary one.
-            </p>
-            <p>
-              A reading that flattens Paul’s tensions also flattens what makes the strongest
-              evidence load-bearing. A reading that lets the tensions breathe gives faith a
-              steadier place to stand than either devotional smoothing or skeptical dismantling.
-            </p>
-          </div>
-        </Disclosure>
+        <section id="closing-word" data-toc-label="Closing word" tabIndex={-1}>
+          <Disclosure
+            summary="Why hold the difficulty rather than smooth it"
+            hint="A closing word on the four-slot discipline"
+          >
+            <div className="prose-pauline">
+              <p>
+                Each evidence and caricature card holds four slots: the claim, the evidence that
+                carries it, the tension that does not resolve, and the frame a responsible reader
+                should adopt. The third slot is the disciplinary one.
+              </p>
+              <p>
+                A reading that flattens Paul’s tensions also flattens what makes the strongest
+                evidence load-bearing. A reading that lets the tensions breathe gives faith a
+                steadier place to stand than either devotional smoothing or skeptical dismantling.
+              </p>
+            </div>
+          </Disclosure>
+        </section>
       </div>
 
       <ReadingPathFooter

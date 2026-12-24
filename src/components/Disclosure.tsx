@@ -4,13 +4,14 @@ interface Props {
   summary: string
   hint?: string
   defaultOpen?: boolean
+  printable?: boolean
   children: ReactNode
 }
 
-export default function Disclosure({ summary, hint, defaultOpen = false, children }: Props) {
+export default function Disclosure({ summary, hint, defaultOpen = false, printable = true, children }: Props) {
   const [open, setOpen] = useState(defaultOpen)
   return (
-    <div className="border-t border-rule">
+    <div className="border-t border-rule" data-print-disclosure={printable || undefined}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -30,7 +31,7 @@ export default function Disclosure({ summary, hint, defaultOpen = false, childre
           {open ? '–' : '+'}
         </span>
       </button>
-      {open && <div className="pb-6">{children}</div>}
+      {(open || printable) && <div className="pb-6" hidden={!open}>{children}</div>}
     </div>
   )
 }
