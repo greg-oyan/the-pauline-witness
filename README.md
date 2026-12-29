@@ -1,80 +1,37 @@
 # The Pauline Witness
 
-Created by [Greg Oyan](https://greg-oyan.github.io/) · [Citation](CITATION.cff)
+A guide to what Paul taught, starting with the letters scholars most widely agree he wrote. Every claim shows how strong the evidence is.
 
-An editorial reconstruction of Paul's authentic teaching from the strongest textual evidence.
+**Live link:** https://greg-oyan.github.io/the-pauline-witness/
 
-This is a static React + Vite + TypeScript site, GitHub Pages compatible. No backend, no
-external database — all content lives in `src/data/`.
+![The Pauline Witness](docs/screenshot.png)
 
-## Development
+**What it does:**
+
+- Follow a reading path through Paul's letters, teachings, and how scholars assess their authorship.
+- Open evidence cards to see passages, source notes, and confidence labels.
+- Compare selected passages in English and Greek.
+- Search the guide or download the public data and citation files.
+
+**Why it matters:** some letters are undisputed and others are debated, but they are often quoted as if the evidence were equal. This shows the difference without telling readers what to believe.
+
+**Status:** The public guide, passage comparisons, search, and data downloads are live. Draft letter entries are not part of the default guide. A loaded page remains readable if the connection drops, but offline reloads are not supported.
+
+## Run it locally
+
+From a clone of this repository, use Node.js 22.12 or newer:
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-## Validation
+Open http://localhost:5173/.
 
-```bash
-npm run typecheck
-npm run build
-npm run preview
-```
+## Limits, credits, license
 
-## Deployment
+This is an editorial reading guide, not a substitute for reading the letters or consulting the scholarship. Confidence labels are qualitative judgments, not probabilities.
 
-The Vite config sets `base: './'` and the router uses `HashRouter`, so the build can be served
-from any subpath (including `https://<user>.github.io/the-pauline-witness/`).
+Created by [Greg Oyan](https://greg-oyan.github.io/). See [citation details](CITATION.cff) and [project notes](docs/project-notes.md) for the content approach, development, and validation.
 
-```bash
-npm run build
-# then publish ./dist as the Pages source
-```
-
-## Content philosophy
-
-- Distinguish text, interpretation, and confidence level.
-- Mark uncertain content explicitly via the confidence badge.
-- Do not reproduce copyrighted biblical text; cite chapter and verse instead.
-- Tone is editorial and restrained — not devotional, not gimmicky.
-
-## Structure
-
-- `src/data/` — typed content: corpus, letters, themes, evidence cards, authenticity case, caricatures, source notes.
-- `src/pages/` — routed views.
-- `src/components/` — `Layout`, `EvidenceCard`, `SourceDrawer`, `ConfidenceBadge`.
-
-## Who it’s for
-
-Readers, students, and study groups who want to compare the textual evidence for Paul’s
-teaching and the attribution of the letters.
-
-## Screenshot
-
-![The opening page of The Pauline Witness](docs/screenshot-home.png)
-
-## Testing & CI
-
-Use Node.js 22 as in CI and install dependencies with `npm ci`.
-
-```bash
-npm run typecheck
-npm test
-npm run build
-npx playwright install --with-deps chromium
-npm run test:e2e
-npm audit --omit=dev --audit-level=high
-```
-
-CI runs these checks on pull requests and pushes to `main`. Playwright checks the
-production preview, including legacy hash URLs, keyboard navigation, axe accessibility,
-and a mobile performance budget for the home heading. TypeScript is the static check.
-
-## Limits
-
-This site is an editorial reading guide, not a substitute for reading the letters or
-consulting the scholarship. Confidence labels are qualitative judgments, not probabilities.
-The site has no accounts or saved user data; search and filters only last while the page is
-open. A loaded page remains readable if the connection drops, but the site does not cache a
-full copy for offline reloads.
+No repository-wide license is specified. See [third-party licenses](THIRD_PARTY_LICENSES.md) for the English and Greek passage data.
