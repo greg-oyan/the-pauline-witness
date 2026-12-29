@@ -39,7 +39,8 @@ test('follows the reading path and opens a letter, a theme and the source drawer
 
 test('finds a letter with search and shows a no-match state', async ({ page }) => {
   await page.goto('./')
-  await page.getByRole('navigation', { name: 'Reading path' }).getByRole('link', { name: 'Search' }).click()
+  await page.getByRole('banner').getByRole('button', { name: 'Search', exact: true }).click()
+  await page.getByRole('dialog', { name: 'Command palette' }).getByRole('option', { name: /^Search Page/ }).click()
   await expect(page).toHaveURL(/#\/search$/)
   const main = page.getByRole('main')
   const query = main.getByPlaceholder('justification, resurrection…')

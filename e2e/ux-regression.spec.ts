@@ -73,8 +73,12 @@ for (const { width, height, mobile } of [
 
     test('searches, shows no matches, and restores results when cleared', async ({ page }) => {
       await page.goto('./')
-      const path = await openReadingPath(page, mobile)
-      await path.getByRole('link', { name: 'Search', exact: true }).click()
+      if (mobile) {
+        const path = await openReadingPath(page, mobile)
+        await path.getByRole('link', { name: 'Search', exact: true }).click()
+      } else {
+        await page.getByRole('contentinfo').getByRole('link', { name: 'Search letters, teaching, evidence cards' }).click()
+      }
       await expect(page).toHaveURL(/#\/search$/)
 
       const main = page.getByRole('main')
