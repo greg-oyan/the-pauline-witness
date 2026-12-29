@@ -3,14 +3,22 @@ import { useEffect, useRef, useState } from 'react'
 import { readingPath } from '../readingPath'
 import ReadingControls from './ReadingControls'
 import type { ReadingControlsHandle } from './ReadingControls'
-import CommandPalette from './CommandPalette'
+import { useCommandPalette } from './CommandPalette'
 
 export default function Layout() {
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const [offline, setOffline] = useState(() => !navigator.onLine)
   const header = useRef<HTMLElement>(null)
+  const menuButton = useRef<HTMLButtonElement>(null)
+  const searchButton = useRef<HTMLButtonElement>(null)
   const readingControls = useRef<ReadingControlsHandle>(null)
+  const palette = useCommandPalette({
+    menuButton,
+    searchButton,
+    onReadingPreferences: () => readingControls.current?.open(),
+    onTheme: (theme) => readingControls.current?.setTheme(theme),
+  })
 
   useEffect(() => {
     const element = header.current
@@ -69,7 +77,7 @@ export default function Layout() {
       </a>
       <header ref={header} className="site-header border-b border-rule bg-paper/95 backdrop-blur sticky top-0 z-30">
         <div className="max-w-cover mx-auto px-5 sm:px-10 py-2.5 flex items-center justify-between gap-2 sm:gap-4">
-          <Link to="/" className="group flex items-center gap-3">
+          <Link to="/" className="group flex items-center gap-3 xl:shrink-0">
             <span className="font-display text-[22px] text-ink leading-none group-hover:text-oxblood transition duration-150">
               The Pauline Witness
             </span>
@@ -109,28 +117,33 @@ export default function Layout() {
                 )}
               </NavLink>
             ))}
-            <Link
-              to="/search"
-              aria-label="Search"
-              className="ml-1 text-ink-3 hover:text-ink transition duration-150"
-            >
-              <SearchIcon />
-            </Link>
-            {onHome && (
-              <Link
-                to="/letters"
-                className="px-4 py-2 ml-2 border border-ink text-ink font-mono uppercase text-[11px] tracking-[0.12em] hover:bg-ink hover:text-paper transition duration-150"
-              >
-                Begin
-              </Link>
-            )}
           </nav>
 
           <div className="flex items-center flex-shrink-0">
-            <CommandPalette onReadingPreferences={() => readingControls.current?.open()}
-              onTheme={(theme) => readingControls.current?.setTheme(theme)} />
-            <ReadingControls ref={readingControls} />
             <button
+              ref={searchButton}
+              type="button"
+              aria-label="Search"
+              aria-haspopup="dialog"
+              aria-keyshortcuts="Control+K Meta+K"
+              title={palette.showShortcuts ? 'Search (Ctrl/Cmd+K)' : 'Search'}
+              className="hidden md:inline-flex items-center justify-center text-ink-3 hover:text-ink hover:bg-paper-2 transition duration-150"
+              onClick={(event) => palette.openSearch(event.currentTarget)}
+            >
+              <SearchIcon />
+            </button>
+            {onHome && (
+              <div className="hidden lg:block">
+                <Link
+                  to="/letters"
+                  className="px-4 py-2 ml-2 border border-ink text-ink font-mono uppercase text-[11px] tracking-[0.12em] hover:bg-ink hover:text-paper transition duration-150"
+                >
+                  Begin
+                </Link>
+              </div>
+            )}
+            <button
+              ref={menuButton}
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
               className="lg:hidden p-2 -mr-2 text-ink"
@@ -167,13 +180,15 @@ export default function Layout() {
                   <span className="font-display text-lg">{node.label}</span>
                 </NavLink>
               ))}
-              <Link
-                to="/search"
-                className="py-3.5 flex items-center gap-3 text-ink-3"
-              >
-                <SearchIcon />
-                <span className="font-display text-base">Search</span>
-              </Link>
+              <div className="md:hidden">
+                <Link
+                  to="/search"
+                  className="py-3.5 flex items-center gap-3 text-ink-3"
+                >
+                  <SearchIcon />
+                  <span className="font-display text-base">Search</span>
+                </Link>
+              </div>
             </div>
           </nav>
         )}
@@ -248,17 +263,31 @@ export default function Layout() {
                   SBLGNT Style Lab
                 </Link>
               </li>
+              <li>
+                <ReadingControls ref={readingControls} />
+              </li>
+              {palette.showShortcuts && (
+                <li>
+                  <button type="button" aria-haspopup="dialog"
+                    className="font-display text-base text-ink-2 hover:text-oxblood transition duration-150"
+                    onClick={(event) => palette.openShortcuts(event.currentTarget)}
+                  >
+                    Keyboard shortcuts
+                  </button>
+                </li>
+              )}
             </ul>
           </section>
         </div>
       </footer>
+      {palette.dialog}
     </div>
   )
 }
 
 function SearchIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
       <circle cx="11" cy="11" r="6.5" />
       <path d="M16 16l4 4" strokeLinecap="round" />
     </svg>

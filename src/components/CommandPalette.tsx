@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import type { RefObject } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { caricatures } from '../data/caricatures'
 import { evidence } from '../data/evidence'
@@ -53,50 +54,68 @@ function search(query: string) {
 }
 
 interface Props {
+  searchButton: RefObject<HTMLButtonElement>
+  menuButton: RefObject<HTMLButtonElement>
   onReadingPreferences: () => void
   onTheme: (theme: Theme) => void
 }
 
-export default function CommandPalette({ onReadingPreferences, onTheme }: Props) {
+const finePointer = '(hover: hover) and (pointer: fine)'
+
+export function useCommandPalette({ searchButton, menuButton, onReadingPreferences, onTheme }: Props) {
   const [surface, setSurface] = useState<'palette' | 'shortcuts' | null>(null)
-  const trigger = useRef<HTMLButtonElement>(null)
+  const [showShortcuts, setShowShortcuts] = useState(() => matchMedia(finePointer).matches)
   const previousFocus = useRef<HTMLElement | null>(null)
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const isMac = /Mac|iPhone|iPad/i.test(navigator.platform)
 
   useEffect(() => {
+    const media = matchMedia(finePointer)
+    const update = () => {
+      setShowShortcuts(media.matches)
+      if (!media.matches) setSurface((current) => current === 'shortcuts' ? null : current)
+    }
+    update()
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
+
+  useEffect(() => {
+    function fallbackFocus() {
+      return searchButton.current?.getClientRects().length ? searchButton.current : menuButton.current
+    }
+
     function shortcuts(event: KeyboardEvent) {
       if (event.defaultPrevented || event.isComposing) return
       const command = (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'k'
       if (command) {
         event.preventDefault()
         if (surface === 'palette' || (!surface && document.querySelector('dialog[open]'))) return
-        previousFocus.current = trigger.current
+        previousFocus.current = fallbackFocus()
         setSurface('palette')
         return
       }
       if (surface || event.ctrlKey || event.metaKey || event.altKey || document.querySelector('dialog[open]')) return
       const target = event.target
       if (target instanceof HTMLElement && (target.isContentEditable || target.closest('input, textarea, select'))) return
-      if (event.key === '?') {
+      if (event.key === '?' && showShortcuts) {
         event.preventDefault()
         previousFocus.current = document.activeElement instanceof HTMLElement && document.activeElement !== document.body
-          ? document.activeElement : trigger.current
+          ? document.activeElement : fallbackFocus()
         setSurface('shortcuts')
       } else if (event.key === '/') {
         event.preventDefault()
         const searchInput = pathname === '/search' ? document.getElementById('search-query') : null
         if (searchInput) searchInput.focus()
         else {
-          previousFocus.current = trigger.current
+          previousFocus.current = fallbackFocus()
           setSurface('palette')
         }
       }
     }
     document.addEventListener('keydown', shortcuts)
     return () => document.removeEventListener('keydown', shortcuts)
-  }, [pathname, surface])
+  }, [menuButton, pathname, searchButton, showShortcuts, surface])
 
   function select(entry: Entry) {
     if ('to' in entry) {
@@ -114,32 +133,37 @@ export default function CommandPalette({ onReadingPreferences, onTheme }: Props)
     }
   }
 
-  return (
-    <>
-      <button ref={trigger} type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"
-        className="command-trigger" onClick={() => {
-          previousFocus.current = trigger.current
-          setSurface('palette')
-        }}>
-        Search <kbd aria-hidden="true">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
-      </button>
-      {surface === 'palette' && <PaletteDialog onClose={() => setSurface(null)} onSelect={select} returnFocus={previousFocus.current} />}
-      {surface === 'shortcuts' && <ShortcutSheet onClose={() => setSurface(null)} returnFocus={previousFocus.current} />}
-    </>
-  )
+  return {
+    showShortcuts,
+    openSearch: (trigger: HTMLButtonElement) => {
+      previousFocus.current = trigger
+      setSurface('palette')
+    },
+    openShortcuts: (trigger: HTMLButtonElement) => {
+      previousFocus.current = trigger
+      setSurface('shortcuts')
+    },
+    dialog: surface === 'palette'
+      ? <PaletteDialog onClose={() => setSurface(null)} onSelect={select} returnFocus={previousFocus.current} showShortcuts={showShortcuts} />
+      : surface === 'shortcuts' && showShortcuts
+        ? <ShortcutSheet onClose={() => setSurface(null)} returnFocus={previousFocus.current} />
+        : null,
+  }
 }
 
-function PaletteDialog({ onClose, onSelect, returnFocus }: {
+function PaletteDialog({ onClose, onSelect, returnFocus, showShortcuts }: {
   onClose: () => void
   onSelect: (entry: Entry) => void
   returnFocus: HTMLElement | null
+  showShortcuts: boolean
 }) {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const input = useRef<HTMLInputElement>(null)
   const listId = useId()
-  const results = search(query)
-  const activeId = results.length ? `${listId}-${active}` : undefined
+  const results = search(query).filter((entry) => showShortcuts || 'to' in entry || entry.action !== 'shortcuts')
+  const activeIndex = Math.min(active, results.length - 1)
+  const activeId = results.length ? `${listId}-${activeIndex}` : undefined
 
   useEffect(() => {
     if (activeId) document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' })
@@ -162,19 +186,19 @@ function PaletteDialog({ onClose, onSelect, returnFocus }: {
           if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault()
             const delta = event.key === 'ArrowDown' ? 1 : -1
-            setActive((index) => (index + delta + results.length) % results.length)
+            setActive((activeIndex + delta + results.length) % results.length)
           } else if (event.key === 'Enter') {
             event.preventDefault()
-            onSelect(results[active])
+            onSelect(results[activeIndex])
           }
         }} />
       <p role="status" className="my-2 text-sm text-ink-3">{results.length} result{results.length === 1 ? '' : 's'}</p>
       <ul id={listId} role="listbox" aria-label="Search results" hidden={!results.length} className="command-results">
         {results.map((entry, index) => (
-          <li key={'to' in entry ? entry.to : entry.action} id={`${listId}-${index}`} role="option" aria-selected={index === active}
+          <li key={'to' in entry ? entry.to : entry.action} id={`${listId}-${index}`} role="option" aria-selected={index === activeIndex}
             className="command-result" onClick={() => onSelect(entry)}>
             <span>{entry.title}<span className="block text-sm text-ink-3">{entry.group}</span></span>
-            {entry.shortcut && <kbd className="text-sm text-ink-2">{entry.shortcut}</kbd>}
+            {showShortcuts && entry.shortcut && <kbd className="hidden md:inline text-sm text-ink-2">{entry.shortcut}</kbd>}
           </li>
         ))}
       </ul>

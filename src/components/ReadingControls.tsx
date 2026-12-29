@@ -55,9 +55,10 @@ export default forwardRef<ReadingControlsHandle>(function ReadingControls(_, ref
 
   return (
     <div ref={control} className="reading-controls">
-      <button type="button" ref={trigger} aria-expanded={open} aria-controls={id} aria-label="Reading preferences"
-        className="reading-controls-toggle" onClick={() => setOpen(!open)}>
-        <span aria-hidden="true">Aa</span>
+      <button type="button" ref={trigger} aria-expanded={open} aria-controls={id}
+        className="font-display text-base text-ink-2 hover:text-oxblood transition duration-150"
+        onClick={() => setOpen(!open)}>
+        Reading preferences
       </button>
       <section id={id} hidden={!open} aria-label="Reading preferences" className="reading-controls-panel">
         <div className="reading-controls-field">

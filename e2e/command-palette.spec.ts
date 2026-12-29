@@ -16,7 +16,7 @@ for (const { width, height, mobile } of [
 
     test('opens with Ctrl/Cmd+K, searches, navigates by keyboard, and restores focus on Escape', async ({ page }) => {
       await page.goto('./')
-      const trigger = page.getByRole('button', { name: 'Search', exact: true })
+      const trigger = page.getByRole('button', { name: mobile ? 'Toggle menu' : 'Search', exact: true })
       const palette = page.getByRole('dialog', { name: paletteName })
       const query = palette.getByRole('combobox')
       await expect(trigger).toBeVisible()
@@ -43,33 +43,44 @@ for (const { width, height, mobile } of [
 
     test('opens both dialogs with keyboard and passes axe in the open states', async ({ page }) => {
       await page.goto('./#/search')
-      const trigger = page.getByRole('button', { name: 'Search', exact: true })
+      const trigger = page.getByRole('button', { name: mobile ? 'Toggle menu' : 'Search', exact: true })
       const search = page.getByRole('textbox', { name: 'Search', exact: true })
       const sheet = page.getByRole('dialog', { name: shortcutsName })
 
       await search.press('?')
       await expect(sheet).toBeHidden()
       await trigger.press('?')
-      await expect(sheet.getByRole('button', { name: 'Close' })).toBeFocused()
-      await expect(sheet.getByText('Ctrl/Cmd + K', { exact: true })).toBeVisible()
-      const sheetScan = await new AxeBuilder({ page }).analyze()
-      expect(sheetScan.violations.filter(({ impact }) => impact === 'critical' || impact === 'serious')).toEqual([])
-      await page.keyboard.press('Escape')
-      await expect(sheet).toBeHidden()
-      await expect(trigger).toBeFocused()
+      if (mobile) {
+        await expect(sheet).toBeHidden()
+      } else {
+        await expect(sheet.getByRole('button', { name: 'Close' })).toBeFocused()
+        await expect(sheet.getByText('Ctrl/Cmd + K', { exact: true })).toBeVisible()
+        const sheetScan = await new AxeBuilder({ page }).analyze()
+        expect(sheetScan.violations.filter(({ impact }) => impact === 'critical' || impact === 'serious')).toEqual([])
+        await page.keyboard.press('Escape')
+        await expect(sheet).toBeHidden()
+        await expect(trigger).toBeFocused()
+      }
       await page.keyboard.press('/')
       await expect(search).toBeFocused()
 
-      await trigger.press('Enter')
+      if (mobile) await page.keyboard.press('Control+k')
+      else await trigger.press('Enter')
       const palette = page.getByRole('dialog', { name: paletteName })
       await expect(palette.getByRole('combobox')).toBeFocused()
       const paletteScan = await new AxeBuilder({ page }).analyze()
       expect(paletteScan.violations.filter(({ impact }) => impact === 'critical' || impact === 'serious')).toEqual([])
       await page.keyboard.type('keyboard shortcuts')
       await page.keyboard.press('Enter')
-      await expect(sheet).toBeVisible()
+      if (mobile) {
+        await expect(sheet).toBeHidden()
+        await expect(palette.getByText('No matches', { exact: true })).toBeVisible()
+      } else {
+        await expect(sheet).toBeVisible()
+      }
       await page.mouse.click(1, 1)
       await expect(sheet).toBeHidden()
+      await expect(palette).toBeHidden()
       await expect(trigger).toBeFocused()
     })
 
@@ -101,7 +112,8 @@ for (const { width, height, mobile } of [
     test('opens a verified work and a specific evidence card at their destinations', async ({ page }) => {
       await page.goto('./')
       const trigger = page.getByRole('button', { name: 'Search', exact: true })
-      await trigger.click()
+      if (mobile) await page.keyboard.press('Control+k')
+      else await trigger.click()
       const query = page.getByRole('dialog', { name: paletteName }).getByRole('combobox')
       await query.fill('james dunn')
       await query.press('Enter')
