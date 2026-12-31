@@ -6,14 +6,14 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
   test.describe(`${viewport.width}×${viewport.height}`, () => {
     test.use({ viewport, isMobile: mobile, hasTouch: mobile, reducedMotion: 'reduce' })
 
-    test('uses the system theme and persists, resets and dismisses reading preferences', async ({ page }) => {
+    test('opens on parchment and persists, resets and dismisses reading preferences', async ({ page }) => {
       await page.emulateMedia({ colorScheme: 'dark' })
       await page.goto('./#/letters/romans')
       const root = page.locator('html')
       const trigger = page.getByRole('button', { name: 'Reading preferences' })
       const panel = page.getByRole('region', { name: 'Reading preferences' })
-      await expect(root).toHaveAttribute('data-theme', 'dark')
-      await expect(root).toHaveCSS('color-scheme', 'dark')
+      await expect(root).toHaveAttribute('data-theme', 'light')
+      await expect(root).toHaveCSS('color-scheme', 'light')
       await expect(root).toHaveCSS('font-size', '16px')
       await expect(trigger).toHaveCSS('min-width', '44px')
       await expect(trigger).toHaveCSS('min-height', '44px')
@@ -44,11 +44,9 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       await expect(root).toHaveCSS('font-size', '15px')
       await expect(root).toHaveCSS('--measure', '78ch')
       await panel.getByRole('button', { name: 'Reset' }).click()
-      await expect(root).toHaveAttribute('data-theme', 'dark')
+      await expect(root).toHaveAttribute('data-theme', 'light')
       await expect(root).toHaveAttribute('data-font-size', 'md')
       await expect(root).toHaveCSS('--measure', '68ch')
-      await page.emulateMedia({ colorScheme: 'light' })
-      await expect(root).toHaveAttribute('data-theme', 'light')
     })
 
     test('falls back when stored preferences are malformed', async ({ page }) => {
