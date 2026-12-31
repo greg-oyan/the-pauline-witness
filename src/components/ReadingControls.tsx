@@ -1,10 +1,10 @@
 import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState } from 'react'
-import { applyReadingPrefs, colorSchemeQuery, defaults, loadReadingPrefs, saveReadingPrefs } from '../lib/readingPrefs'
+import { applyReadingPrefs, defaults, loadReadingPrefs, saveReadingPrefs } from '../lib/readingPrefs'
 import type { ReadingPrefs } from '../lib/readingPrefs'
 
 export interface ReadingControlsHandle {
   open: () => void
-  setTheme: (theme: NonNullable<ReadingPrefs['theme']>) => void
+  setTheme: (theme: ReadingPrefs['theme']) => void
 }
 
 export default forwardRef<ReadingControlsHandle>(function ReadingControls(_, ref) {
@@ -20,13 +20,7 @@ export default forwardRef<ReadingControlsHandle>(function ReadingControls(_, ref
     setTheme: (theme) => update({ ...prefs, theme }),
   }))
 
-  useEffect(() => {
-    const system = matchMedia(colorSchemeQuery)
-    const apply = () => applyReadingPrefs(prefs)
-    apply()
-    system.addEventListener('change', apply)
-    return () => system.removeEventListener('change', apply)
-  }, [prefs])
+  useEffect(() => applyReadingPrefs(prefs), [prefs])
 
   useEffect(() => {
     if (!open) return
@@ -63,12 +57,9 @@ export default forwardRef<ReadingControlsHandle>(function ReadingControls(_, ref
       <section id={id} hidden={!open} aria-label="Reading preferences" className="reading-controls-panel">
         <div className="reading-controls-field">
           <label htmlFor={`${id}-theme`}>Theme</label>
-          <select id={`${id}-theme`} ref={themeField} value={prefs.theme ?? 'system'} onChange={(event) => {
-            const theme = event.target.value as NonNullable<ReadingPrefs['theme']> | 'system'
-            update({ ...prefs, theme: theme === 'system' ? null : theme })
-          }}>
-            <option value="system">System</option>
-            <option value="light">Light</option>
+          <select id={`${id}-theme`} ref={themeField} value={prefs.theme}
+            onChange={(event) => update({ ...prefs, theme: event.target.value as ReadingPrefs['theme'] })}>
+            <option value="light">Parchment</option>
             <option value="sepia">Sepia</option>
             <option value="dark">Dark</option>
           </select>
